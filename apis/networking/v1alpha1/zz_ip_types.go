@@ -15,7 +15,7 @@ import (
 
 type IPInitParameters struct {
 
-	// The ID of the Linode to which the IP address will be assigned. Updating this field on an ephemeral IP will trigger a recreation. Conflicts with region.
+	// The ID of the Linode to allocate an IPv4 address for. Required when reserved is false or not set. Updating this field on an ephemeral IP will trigger a recreation. Conflicts with region.
 	// The ID of the Linode to allocate an IPv4 address for. Required when reserved is false or not set.
 	// +crossplane:generate:reference:type=github.com/linode/provider-linode/apis/instance/v1alpha1.Instance
 	LinodeID *float64 `json:"linodeId,omitempty" tf:"linode_id,omitempty"`
@@ -58,7 +58,7 @@ type IPObservation struct {
 	// The unique identifier of this IP address.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// The ID of the Linode to which the IP address will be assigned. Updating this field on an ephemeral IP will trigger a recreation. Conflicts with region.
+	// The ID of the Linode to allocate an IPv4 address for. Required when reserved is false or not set. Updating this field on an ephemeral IP will trigger a recreation. Conflicts with region.
 	// The ID of the Linode to allocate an IPv4 address for. Required when reserved is false or not set.
 	LinodeID *float64 `json:"linodeId,omitempty" tf:"linode_id,omitempty"`
 
@@ -97,7 +97,7 @@ type IPObservation struct {
 
 type IPParameters struct {
 
-	// The ID of the Linode to which the IP address will be assigned. Updating this field on an ephemeral IP will trigger a recreation. Conflicts with region.
+	// The ID of the Linode to allocate an IPv4 address for. Required when reserved is false or not set. Updating this field on an ephemeral IP will trigger a recreation. Conflicts with region.
 	// The ID of the Linode to allocate an IPv4 address for. Required when reserved is false or not set.
 	// +crossplane:generate:reference:type=github.com/linode/provider-linode/apis/instance/v1alpha1.Instance
 	// +kubebuilder:validation:Optional

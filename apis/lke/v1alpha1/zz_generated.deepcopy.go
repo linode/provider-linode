@@ -355,6 +355,16 @@ func (in *ClusterInitParameters) DeepCopyInto(out *ClusterInitParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.StackType != nil {
+		in, out := &in.StackType, &out.StackType
+		*out = new(string)
+		**out = **in
+	}
+	if in.SubnetID != nil {
+		in, out := &in.SubnetID, &out.SubnetID
+		*out = new(float64)
+		**out = **in
+	}
 	if in.Tags != nil {
 		in, out := &in.Tags, &out.Tags
 		*out = make([]*string, len(*in))
@@ -369,6 +379,11 @@ func (in *ClusterInitParameters) DeepCopyInto(out *ClusterInitParameters) {
 	if in.Tier != nil {
 		in, out := &in.Tier, &out.Tier
 		*out = new(string)
+		**out = **in
+	}
+	if in.VPCID != nil {
+		in, out := &in.VPCID, &out.VPCID
+		*out = new(float64)
 		**out = **in
 	}
 }
@@ -484,9 +499,19 @@ func (in *ClusterObservation) DeepCopyInto(out *ClusterObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.StackType != nil {
+		in, out := &in.StackType, &out.StackType
+		*out = new(string)
+		**out = **in
+	}
 	if in.Status != nil {
 		in, out := &in.Status, &out.Status
 		*out = new(string)
+		**out = **in
+	}
+	if in.SubnetID != nil {
+		in, out := &in.SubnetID, &out.SubnetID
+		*out = new(float64)
 		**out = **in
 	}
 	if in.Tags != nil {
@@ -503,6 +528,11 @@ func (in *ClusterObservation) DeepCopyInto(out *ClusterObservation) {
 	if in.Tier != nil {
 		in, out := &in.Tier, &out.Tier
 		*out = new(string)
+		**out = **in
+	}
+	if in.VPCID != nil {
+		in, out := &in.VPCID, &out.VPCID
+		*out = new(float64)
 		**out = **in
 	}
 }
@@ -565,6 +595,16 @@ func (in *ClusterParameters) DeepCopyInto(out *ClusterParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.StackType != nil {
+		in, out := &in.StackType, &out.StackType
+		*out = new(string)
+		**out = **in
+	}
+	if in.SubnetID != nil {
+		in, out := &in.SubnetID, &out.SubnetID
+		*out = new(float64)
+		**out = **in
+	}
 	if in.Tags != nil {
 		in, out := &in.Tags, &out.Tags
 		*out = make([]*string, len(*in))
@@ -579,6 +619,11 @@ func (in *ClusterParameters) DeepCopyInto(out *ClusterParameters) {
 	if in.Tier != nil {
 		in, out := &in.Tier, &out.Tier
 		*out = new(string)
+		**out = **in
+	}
+	if in.VPCID != nil {
+		in, out := &in.VPCID, &out.VPCID
+		*out = new(float64)
 		**out = **in
 	}
 }
@@ -638,6 +683,11 @@ func (in *ControlPlaneInitParameters) DeepCopyInto(out *ControlPlaneInitParamete
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.AuditLogsEnabled != nil {
+		in, out := &in.AuditLogsEnabled, &out.AuditLogsEnabled
+		*out = new(bool)
+		**out = **in
+	}
 	if in.HighAvailability != nil {
 		in, out := &in.HighAvailability, &out.HighAvailability
 		*out = new(bool)
@@ -665,6 +715,11 @@ func (in *ControlPlaneObservation) DeepCopyInto(out *ControlPlaneObservation) {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.AuditLogsEnabled != nil {
+		in, out := &in.AuditLogsEnabled, &out.AuditLogsEnabled
+		*out = new(bool)
+		**out = **in
+	}
 	if in.HighAvailability != nil {
 		in, out := &in.HighAvailability, &out.HighAvailability
 		*out = new(bool)
@@ -691,6 +746,11 @@ func (in *ControlPlaneParameters) DeepCopyInto(out *ControlPlaneParameters) {
 		for i := range *in {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
+	}
+	if in.AuditLogsEnabled != nil {
+		in, out := &in.AuditLogsEnabled, &out.AuditLogsEnabled
+		*out = new(bool)
+		**out = **in
 	}
 	if in.HighAvailability != nil {
 		in, out := &in.HighAvailability, &out.HighAvailability
@@ -836,8 +896,23 @@ func (in *NodePoolInitParameters) DeepCopyInto(out *NodePoolInitParameters) {
 		*out = new(v1.Selector)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.DiskEncryption != nil {
+		in, out := &in.DiskEncryption, &out.DiskEncryption
+		*out = new(string)
+		**out = **in
+	}
+	if in.FirewallID != nil {
+		in, out := &in.FirewallID, &out.FirewallID
+		*out = new(float64)
+		**out = **in
+	}
 	if in.K8SVersion != nil {
 		in, out := &in.K8SVersion, &out.K8SVersion
+		*out = new(string)
+		**out = **in
+	}
+	if in.Label != nil {
+		in, out := &in.Label, &out.Label
 		*out = new(string)
 		**out = **in
 	}
@@ -1014,6 +1089,11 @@ func (in *NodePoolObservation) DeepCopyInto(out *NodePoolObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.FirewallID != nil {
+		in, out := &in.FirewallID, &out.FirewallID
+		*out = new(float64)
+		**out = **in
+	}
 	if in.ID != nil {
 		in, out := &in.ID, &out.ID
 		*out = new(string)
@@ -1021,6 +1101,11 @@ func (in *NodePoolObservation) DeepCopyInto(out *NodePoolObservation) {
 	}
 	if in.K8SVersion != nil {
 		in, out := &in.K8SVersion, &out.K8SVersion
+		*out = new(string)
+		**out = **in
+	}
+	if in.Label != nil {
+		in, out := &in.Label, &out.Label
 		*out = new(string)
 		**out = **in
 	}
@@ -1117,8 +1202,23 @@ func (in *NodePoolParameters) DeepCopyInto(out *NodePoolParameters) {
 		*out = new(v1.Selector)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.DiskEncryption != nil {
+		in, out := &in.DiskEncryption, &out.DiskEncryption
+		*out = new(string)
+		**out = **in
+	}
+	if in.FirewallID != nil {
+		in, out := &in.FirewallID, &out.FirewallID
+		*out = new(float64)
+		**out = **in
+	}
 	if in.K8SVersion != nil {
 		in, out := &in.K8SVersion, &out.K8SVersion
+		*out = new(string)
+		**out = **in
+	}
+	if in.Label != nil {
+		in, out := &in.Label, &out.Label
 		*out = new(string)
 		**out = **in
 	}
@@ -1383,6 +1483,26 @@ func (in *PoolInitParameters) DeepCopyInto(out *PoolInitParameters) {
 		*out = new(float64)
 		**out = **in
 	}
+	if in.DiskEncryption != nil {
+		in, out := &in.DiskEncryption, &out.DiskEncryption
+		*out = new(string)
+		**out = **in
+	}
+	if in.FirewallID != nil {
+		in, out := &in.FirewallID, &out.FirewallID
+		*out = new(float64)
+		**out = **in
+	}
+	if in.K8SVersion != nil {
+		in, out := &in.K8SVersion, &out.K8SVersion
+		*out = new(string)
+		**out = **in
+	}
+	if in.Label != nil {
+		in, out := &in.Label, &out.Label
+		*out = new(string)
+		**out = **in
+	}
 	if in.Labels != nil {
 		in, out := &in.Labels, &out.Labels
 		*out = make(map[string]*string, len(*in))
@@ -1422,6 +1542,11 @@ func (in *PoolInitParameters) DeepCopyInto(out *PoolInitParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.UpdateStrategy != nil {
+		in, out := &in.UpdateStrategy, &out.UpdateStrategy
+		*out = new(string)
+		**out = **in
+	}
 }
 
 // DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new PoolInitParameters.
@@ -1454,9 +1579,24 @@ func (in *PoolObservation) DeepCopyInto(out *PoolObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.FirewallID != nil {
+		in, out := &in.FirewallID, &out.FirewallID
+		*out = new(float64)
+		**out = **in
+	}
 	if in.ID != nil {
 		in, out := &in.ID, &out.ID
 		*out = new(float64)
+		**out = **in
+	}
+	if in.K8SVersion != nil {
+		in, out := &in.K8SVersion, &out.K8SVersion
+		*out = new(string)
+		**out = **in
+	}
+	if in.Label != nil {
+		in, out := &in.Label, &out.Label
+		*out = new(string)
 		**out = **in
 	}
 	if in.Labels != nil {
@@ -1505,6 +1645,11 @@ func (in *PoolObservation) DeepCopyInto(out *PoolObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.UpdateStrategy != nil {
+		in, out := &in.UpdateStrategy, &out.UpdateStrategy
+		*out = new(string)
+		**out = **in
+	}
 }
 
 // DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new PoolObservation.
@@ -1530,6 +1675,26 @@ func (in *PoolParameters) DeepCopyInto(out *PoolParameters) {
 	if in.Count != nil {
 		in, out := &in.Count, &out.Count
 		*out = new(float64)
+		**out = **in
+	}
+	if in.DiskEncryption != nil {
+		in, out := &in.DiskEncryption, &out.DiskEncryption
+		*out = new(string)
+		**out = **in
+	}
+	if in.FirewallID != nil {
+		in, out := &in.FirewallID, &out.FirewallID
+		*out = new(float64)
+		**out = **in
+	}
+	if in.K8SVersion != nil {
+		in, out := &in.K8SVersion, &out.K8SVersion
+		*out = new(string)
+		**out = **in
+	}
+	if in.Label != nil {
+		in, out := &in.Label, &out.Label
+		*out = new(string)
 		**out = **in
 	}
 	if in.Labels != nil {
@@ -1568,6 +1733,11 @@ func (in *PoolParameters) DeepCopyInto(out *PoolParameters) {
 	}
 	if in.Type != nil {
 		in, out := &in.Type, &out.Type
+		*out = new(string)
+		**out = **in
+	}
+	if in.UpdateStrategy != nil {
+		in, out := &in.UpdateStrategy, &out.UpdateStrategy
 		*out = new(string)
 		**out = **in
 	}

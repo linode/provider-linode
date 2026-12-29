@@ -66,6 +66,10 @@ type VolumeObservation struct {
 
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
+	// Indicates whether the volume is successfully attached to a Linode and ready for read and write operations.
+	// Indicates whether the volume is successfully attached to a Linode and ready for read and write operations.
+	IoReady *bool `json:"ioReady,omitempty" tf:"io_ready,omitempty"`
+
 	// The label of the Linode Volume
 	// The label of the Linode Volume.
 	Label *string `json:"label,omitempty" tf:"label,omitempty"`

@@ -152,6 +152,8 @@ type MySQLv2InitParameters struct {
 	// A unique, user-defined string referring to the Managed Database.
 	Label *string `json:"label,omitempty" tf:"label,omitempty"`
 
+	PrivateNetwork []PrivateNetworkInitParameters `json:"privateNetwork,omitempty" tf:"private_network,omitempty"`
+
 	// The region to use for the Managed Database.
 	// The Region ID for the Managed Database.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
@@ -164,7 +166,7 @@ type MySQLv2InitParameters struct {
 	// The Linode Instance type used by the Managed Database for its nodes.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 
-	Updates []MySQLv2UpdatesInitParameters `json:"updates,omitempty" tf:"updates,omitempty"`
+	Updates []UpdatesInitParameters `json:"updates,omitempty" tf:"updates,omitempty"`
 }
 
 type MySQLv2Observation struct {
@@ -322,6 +324,9 @@ type MySQLv2Observation struct {
 	// The secondary/private host for the Managed Database.
 	HostSecondary *string `json:"hostSecondary,omitempty" tf:"host_secondary,omitempty"`
 
+	// The standby host for the Managed Database.
+	HostStandby *string `json:"hostStandby,omitempty" tf:"host_standby,omitempty"`
+
 	// The ID of the Managed Database.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
@@ -337,7 +342,6 @@ type MySQLv2Observation struct {
 	OldestRestoreTime *string `json:"oldestRestoreTime,omitempty" tf:"oldest_restore_time,omitempty"`
 
 	// A set of pending updates.
-	// A set of pending updates.
 	PendingUpdates []PendingUpdatesObservation `json:"pendingUpdates,omitempty" tf:"pending_updates,omitempty"`
 
 	// The back-end platform for relational databases used by the service.
@@ -347,6 +351,8 @@ type MySQLv2Observation struct {
 	// The access port for this Managed Database.
 	// The access port for this Managed Database.
 	Port *float64 `json:"port,omitempty" tf:"port,omitempty"`
+
+	PrivateNetwork []PrivateNetworkObservation `json:"privateNetwork,omitempty" tf:"private_network,omitempty"`
 
 	// The region to use for the Managed Database.
 	// The Region ID for the Managed Database.
@@ -372,7 +378,7 @@ type MySQLv2Observation struct {
 	// When this Managed Database was last updated.
 	Updated *string `json:"updated,omitempty" tf:"updated,omitempty"`
 
-	Updates []MySQLv2UpdatesObservation `json:"updates,omitempty" tf:"updates,omitempty"`
+	Updates []UpdatesObservation `json:"updates,omitempty" tf:"updates,omitempty"`
 
 	// The Managed Database engine version. (e.g. 13.2)
 	// The Managed Database engine version.
@@ -552,6 +558,9 @@ type MySQLv2Parameters struct {
 	// +kubebuilder:validation:Optional
 	Label *string `json:"label,omitempty" tf:"label,omitempty"`
 
+	// +kubebuilder:validation:Optional
+	PrivateNetwork []PrivateNetworkParameters `json:"privateNetwork,omitempty" tf:"private_network,omitempty"`
+
 	// The region to use for the Managed Database.
 	// The Region ID for the Managed Database.
 	// +kubebuilder:validation:Optional
@@ -568,56 +577,7 @@ type MySQLv2Parameters struct {
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 
 	// +kubebuilder:validation:Optional
-	Updates []MySQLv2UpdatesParameters `json:"updates,omitempty" tf:"updates,omitempty"`
-}
-
-type MySQLv2UpdatesInitParameters struct {
-
-	// The day to perform maintenance. (monday, tuesday, ...)
-	DayOfWeek *float64 `json:"dayOfWeek,omitempty" tf:"day_of_week,omitempty"`
-
-	// The maximum maintenance window time in hours. (1..3)
-	Duration *float64 `json:"duration,omitempty" tf:"duration,omitempty"`
-
-	// The frequency at which maintenance occurs. (weekly)
-	Frequency *string `json:"frequency,omitempty" tf:"frequency,omitempty"`
-
-	// The hour to begin maintenance based in UTC time. (0..23)
-	HourOfDay *float64 `json:"hourOfDay,omitempty" tf:"hour_of_day,omitempty"`
-}
-
-type MySQLv2UpdatesObservation struct {
-
-	// The day to perform maintenance. (monday, tuesday, ...)
-	DayOfWeek *float64 `json:"dayOfWeek,omitempty" tf:"day_of_week,omitempty"`
-
-	// The maximum maintenance window time in hours. (1..3)
-	Duration *float64 `json:"duration,omitempty" tf:"duration,omitempty"`
-
-	// The frequency at which maintenance occurs. (weekly)
-	Frequency *string `json:"frequency,omitempty" tf:"frequency,omitempty"`
-
-	// The hour to begin maintenance based in UTC time. (0..23)
-	HourOfDay *float64 `json:"hourOfDay,omitempty" tf:"hour_of_day,omitempty"`
-}
-
-type MySQLv2UpdatesParameters struct {
-
-	// The day to perform maintenance. (monday, tuesday, ...)
-	// +kubebuilder:validation:Optional
-	DayOfWeek *float64 `json:"dayOfWeek,omitempty" tf:"day_of_week,omitempty"`
-
-	// The maximum maintenance window time in hours. (1..3)
-	// +kubebuilder:validation:Optional
-	Duration *float64 `json:"duration,omitempty" tf:"duration,omitempty"`
-
-	// The frequency at which maintenance occurs. (weekly)
-	// +kubebuilder:validation:Optional
-	Frequency *string `json:"frequency,omitempty" tf:"frequency,omitempty"`
-
-	// The hour to begin maintenance based in UTC time. (0..23)
-	// +kubebuilder:validation:Optional
-	HourOfDay *float64 `json:"hourOfDay,omitempty" tf:"hour_of_day,omitempty"`
+	Updates []UpdatesParameters `json:"updates,omitempty" tf:"updates,omitempty"`
 }
 
 type PendingUpdatesInitParameters struct {
@@ -636,6 +596,94 @@ type PendingUpdatesObservation struct {
 }
 
 type PendingUpdatesParameters struct {
+}
+
+type PrivateNetworkInitParameters struct {
+
+	// Set to true to allow clients outside the VPC to connect to the database using a public IP address. (Default false)
+	PublicAccess *bool `json:"publicAccess,omitempty" tf:"public_access,omitempty"`
+
+	// The ID of the VPC subnet to restrict access to this database using.
+	SubnetID *float64 `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+
+	// The ID of the virtual private cloud (VPC) to restrict access to this database using.
+	VPCID *float64 `json:"vpcId,omitempty" tf:"vpc_id,omitempty"`
+}
+
+type PrivateNetworkObservation struct {
+
+	// Set to true to allow clients outside the VPC to connect to the database using a public IP address. (Default false)
+	PublicAccess *bool `json:"publicAccess,omitempty" tf:"public_access,omitempty"`
+
+	// The ID of the VPC subnet to restrict access to this database using.
+	SubnetID *float64 `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+
+	// The ID of the virtual private cloud (VPC) to restrict access to this database using.
+	VPCID *float64 `json:"vpcId,omitempty" tf:"vpc_id,omitempty"`
+}
+
+type PrivateNetworkParameters struct {
+
+	// Set to true to allow clients outside the VPC to connect to the database using a public IP address. (Default false)
+	// +kubebuilder:validation:Optional
+	PublicAccess *bool `json:"publicAccess,omitempty" tf:"public_access,omitempty"`
+
+	// The ID of the VPC subnet to restrict access to this database using.
+	// +kubebuilder:validation:Optional
+	SubnetID *float64 `json:"subnetId" tf:"subnet_id,omitempty"`
+
+	// The ID of the virtual private cloud (VPC) to restrict access to this database using.
+	// +kubebuilder:validation:Optional
+	VPCID *float64 `json:"vpcId" tf:"vpc_id,omitempty"`
+}
+
+type UpdatesInitParameters struct {
+
+	// The day to perform maintenance. (monday, tuesday, ...)
+	DayOfWeek *float64 `json:"dayOfWeek,omitempty" tf:"day_of_week,omitempty"`
+
+	// The maximum maintenance window time in hours. (1..3)
+	Duration *float64 `json:"duration,omitempty" tf:"duration,omitempty"`
+
+	// The frequency at which maintenance occurs. (weekly)
+	Frequency *string `json:"frequency,omitempty" tf:"frequency,omitempty"`
+
+	// The hour to begin maintenance based in UTC time. (0..23)
+	HourOfDay *float64 `json:"hourOfDay,omitempty" tf:"hour_of_day,omitempty"`
+}
+
+type UpdatesObservation struct {
+
+	// The day to perform maintenance. (monday, tuesday, ...)
+	DayOfWeek *float64 `json:"dayOfWeek,omitempty" tf:"day_of_week,omitempty"`
+
+	// The maximum maintenance window time in hours. (1..3)
+	Duration *float64 `json:"duration,omitempty" tf:"duration,omitempty"`
+
+	// The frequency at which maintenance occurs. (weekly)
+	Frequency *string `json:"frequency,omitempty" tf:"frequency,omitempty"`
+
+	// The hour to begin maintenance based in UTC time. (0..23)
+	HourOfDay *float64 `json:"hourOfDay,omitempty" tf:"hour_of_day,omitempty"`
+}
+
+type UpdatesParameters struct {
+
+	// The day to perform maintenance. (monday, tuesday, ...)
+	// +kubebuilder:validation:Optional
+	DayOfWeek *float64 `json:"dayOfWeek,omitempty" tf:"day_of_week,omitempty"`
+
+	// The maximum maintenance window time in hours. (1..3)
+	// +kubebuilder:validation:Optional
+	Duration *float64 `json:"duration,omitempty" tf:"duration,omitempty"`
+
+	// The frequency at which maintenance occurs. (weekly)
+	// +kubebuilder:validation:Optional
+	Frequency *string `json:"frequency,omitempty" tf:"frequency,omitempty"`
+
+	// The hour to begin maintenance based in UTC time. (0..23)
+	// +kubebuilder:validation:Optional
+	HourOfDay *float64 `json:"hourOfDay,omitempty" tf:"hour_of_day,omitempty"`
 }
 
 // MySQLv2Spec defines the desired state of MySQLv2

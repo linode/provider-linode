@@ -48,8 +48,6 @@ var terraformPluginFrameworkExternalNameConfigs = map[string]config.ExternalName
 var terraformSDKIncludeList = map[string]config.ExternalName{
 	// Import requires using a randomly generated ID from provider: 1234567
 	"linode_database_access_controls": config.IdentifierFromProvider,
-	"linode_database_mysql":           config.IdentifierFromProvider,
-	"linode_database_postgresql":      config.IdentifierFromProvider,
 	"linode_domain":                   config.IdentifierFromProvider,
 	"linode_domain_record":            config.IdentifierFromProvider,
 	"linode_instance":                 config.IdentifierFromProvider,

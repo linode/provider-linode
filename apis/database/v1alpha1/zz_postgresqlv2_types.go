@@ -228,6 +228,8 @@ type PostgreSQLv2InitParameters struct {
 	// A unique, user-defined string referring to the Managed Database.
 	Label *string `json:"label,omitempty" tf:"label,omitempty"`
 
+	PrivateNetwork []PostgreSQLv2PrivateNetworkInitParameters `json:"privateNetwork,omitempty" tf:"private_network,omitempty"`
+
 	// The region to use for the Managed Database.
 	// The Region ID for the Managed Database.
 	Region *string `json:"region,omitempty" tf:"region,omitempty"`
@@ -474,6 +476,9 @@ type PostgreSQLv2Observation struct {
 	// The secondary/private host for the Managed Database.
 	HostSecondary *string `json:"hostSecondary,omitempty" tf:"host_secondary,omitempty"`
 
+	// The standby host for the Managed Database.
+	HostStandby *string `json:"hostStandby,omitempty" tf:"host_standby,omitempty"`
+
 	// The ID of the Managed Database.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
@@ -489,7 +494,6 @@ type PostgreSQLv2Observation struct {
 	OldestRestoreTime *string `json:"oldestRestoreTime,omitempty" tf:"oldest_restore_time,omitempty"`
 
 	// A set of pending updates.
-	// A set of pending updates.
 	PendingUpdates []PostgreSQLv2PendingUpdatesObservation `json:"pendingUpdates,omitempty" tf:"pending_updates,omitempty"`
 
 	// The back-end platform for relational databases used by the service.
@@ -499,6 +503,8 @@ type PostgreSQLv2Observation struct {
 	// The access port for this Managed Database.
 	// The access port for this Managed Database.
 	Port *float64 `json:"port,omitempty" tf:"port,omitempty"`
+
+	PrivateNetwork []PostgreSQLv2PrivateNetworkObservation `json:"privateNetwork,omitempty" tf:"private_network,omitempty"`
 
 	// The region to use for the Managed Database.
 	// The Region ID for the Managed Database.
@@ -799,6 +805,9 @@ type PostgreSQLv2Parameters struct {
 	// +kubebuilder:validation:Optional
 	Label *string `json:"label,omitempty" tf:"label,omitempty"`
 
+	// +kubebuilder:validation:Optional
+	PrivateNetwork []PostgreSQLv2PrivateNetworkParameters `json:"privateNetwork,omitempty" tf:"private_network,omitempty"`
+
 	// The region to use for the Managed Database.
 	// The Region ID for the Managed Database.
 	// +kubebuilder:validation:Optional
@@ -834,6 +843,45 @@ type PostgreSQLv2PendingUpdatesObservation struct {
 }
 
 type PostgreSQLv2PendingUpdatesParameters struct {
+}
+
+type PostgreSQLv2PrivateNetworkInitParameters struct {
+
+	// Set to true to allow clients outside the VPC to connect to the database using a public IP address. (Default false)
+	PublicAccess *bool `json:"publicAccess,omitempty" tf:"public_access,omitempty"`
+
+	// The ID of the VPC subnet to restrict access to this database using.
+	SubnetID *float64 `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+
+	// The ID of the virtual private cloud (VPC) to restrict access to this database using.
+	VPCID *float64 `json:"vpcId,omitempty" tf:"vpc_id,omitempty"`
+}
+
+type PostgreSQLv2PrivateNetworkObservation struct {
+
+	// Set to true to allow clients outside the VPC to connect to the database using a public IP address. (Default false)
+	PublicAccess *bool `json:"publicAccess,omitempty" tf:"public_access,omitempty"`
+
+	// The ID of the VPC subnet to restrict access to this database using.
+	SubnetID *float64 `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+
+	// The ID of the virtual private cloud (VPC) to restrict access to this database using.
+	VPCID *float64 `json:"vpcId,omitempty" tf:"vpc_id,omitempty"`
+}
+
+type PostgreSQLv2PrivateNetworkParameters struct {
+
+	// Set to true to allow clients outside the VPC to connect to the database using a public IP address. (Default false)
+	// +kubebuilder:validation:Optional
+	PublicAccess *bool `json:"publicAccess,omitempty" tf:"public_access,omitempty"`
+
+	// The ID of the VPC subnet to restrict access to this database using.
+	// +kubebuilder:validation:Optional
+	SubnetID *float64 `json:"subnetId" tf:"subnet_id,omitempty"`
+
+	// The ID of the virtual private cloud (VPC) to restrict access to this database using.
+	// +kubebuilder:validation:Optional
+	VPCID *float64 `json:"vpcId" tf:"vpc_id,omitempty"`
 }
 
 type PostgreSQLv2UpdatesInitParameters struct {

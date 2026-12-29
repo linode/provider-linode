@@ -68,7 +68,7 @@ type: Opaque
     b. If there's a new resource follow steps under Add a new resource
 
 2. Change `TERRAFORM_PROVIDER_VERSION` in makefile
-3. Change `github.com/linode/terraform-provider-linode/v2` in go.mod
+3. Change `github.com/linode/terraform-provider-linode/v3` in go.mod
 4. Run `go mod tidy`
 4. Run `make generate`
 5. Test changes locally with `make local-deploy` - create a manifest for your resource and test that it works.
