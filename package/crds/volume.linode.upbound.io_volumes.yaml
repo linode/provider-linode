@@ -500,6 +500,11 @@ spec:
                     type: string
                   id:
                     type: string
+                  ioReady:
+                    description: |-
+                      Indicates whether the volume is successfully attached to a Linode and ready for read and write operations.
+                      Indicates whether the volume is successfully attached to a Linode and ready for read and write operations.
+                    type: boolean
                   label:
                     description: |-
                       The label of the Linode Volume

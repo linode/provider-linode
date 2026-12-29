@@ -128,6 +128,14 @@ spec:
                       The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property of the Firewall Rule. (ACCEPT, DROP)
                       The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property for an individual Firewall Rule.
                     type: string
+                  interfaces:
+                    description: |-
+                      A list of IDs of Linode Interfaces this Firewall should govern network traffic for.
+                      The IDs of Linode interfaces to apply this firewall to.
+                    items:
+                      type: number
+                    type: array
+                    x-kubernetes-list-type: set
                   label:
                     description: |-
                       This Firewall's unique label.
@@ -354,6 +362,14 @@ spec:
                       The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property of the Firewall Rule. (ACCEPT, DROP)
                       The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property for an individual Firewall Rule.
                     type: string
+                  interfaces:
+                    description: |-
+                      A list of IDs of Linode Interfaces this Firewall should govern network traffic for.
+                      The IDs of Linode interfaces to apply this firewall to.
+                    items:
+                      type: number
+                    type: array
+                    x-kubernetes-list-type: set
                   label:
                     description: |-
                       This Firewall's unique label.
@@ -781,6 +797,14 @@ spec:
                       The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property of the Firewall Rule. (ACCEPT, DROP)
                       The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property for an individual Firewall Rule.
                     type: string
+                  interfaces:
+                    description: |-
+                      A list of IDs of Linode Interfaces this Firewall should govern network traffic for.
+                      The IDs of Linode interfaces to apply this firewall to.
+                    items:
+                      type: number
+                    type: array
+                    x-kubernetes-list-type: set
                   label:
                     description: |-
                       This Firewall's unique label.

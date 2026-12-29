@@ -42,7 +42,7 @@ type BucketInitParameters struct {
 	// The cluster of the Linode Object Storage Bucket.
 	Cluster *string `json:"cluster,omitempty" tf:"cluster,omitempty"`
 
-	// If true, the bucket will have CORS enabled for all origins.
+	// If true, the bucket will have CORS enabled for all origins. Not supported by E2/E3 endpoints.
 	// If true, the bucket will be created with CORS enabled for all origins.
 	CorsEnabled *bool `json:"corsEnabled,omitempty" tf:"cors_enabled,omitempty"`
 
@@ -92,7 +92,7 @@ type BucketObservation struct {
 	// The cluster of the Linode Object Storage Bucket.
 	Cluster *string `json:"cluster,omitempty" tf:"cluster,omitempty"`
 
-	// If true, the bucket will have CORS enabled for all origins.
+	// If true, the bucket will have CORS enabled for all origins. Not supported by E2/E3 endpoints.
 	// If true, the bucket will be created with CORS enabled for all origins.
 	CorsEnabled *bool `json:"corsEnabled,omitempty" tf:"cors_enabled,omitempty"`
 
@@ -162,7 +162,7 @@ type BucketParameters struct {
 	// +kubebuilder:validation:Optional
 	Cluster *string `json:"cluster,omitempty" tf:"cluster,omitempty"`
 
-	// If true, the bucket will have CORS enabled for all origins.
+	// If true, the bucket will have CORS enabled for all origins. Not supported by E2/E3 endpoints.
 	// If true, the bucket will be created with CORS enabled for all origins.
 	// +kubebuilder:validation:Optional
 	CorsEnabled *bool `json:"corsEnabled,omitempty" tf:"cors_enabled,omitempty"`

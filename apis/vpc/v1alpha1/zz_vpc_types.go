@@ -13,11 +13,45 @@ import (
 	v1 "github.com/crossplane/crossplane-runtime/apis/common/v1"
 )
 
+type IPv6InitParameters struct {
+
+	// Indicates the labeled IPv6 Inventory that the VPC Prefix should be allocated from.
+	AllocationClass *string `json:"allocationClass,omitempty" tf:"allocation_class,omitempty"`
+
+	// An existing IPv6 prefix owned by the current account or a forward slash (/) followed by a valid prefix length. If unspecified, a range with the default prefix will be allocated for this VPC.
+	Range *string `json:"range,omitempty" tf:"range,omitempty"`
+}
+
+type IPv6Observation struct {
+
+	// (Read-Only) The value of range computed by the API. This is necessary when needing to access the range for an implicit allocation.
+	AllocatedRange *string `json:"allocatedRange,omitempty" tf:"allocated_range,omitempty"`
+
+	// Indicates the labeled IPv6 Inventory that the VPC Prefix should be allocated from.
+	AllocationClass *string `json:"allocationClass,omitempty" tf:"allocation_class,omitempty"`
+
+	// An existing IPv6 prefix owned by the current account or a forward slash (/) followed by a valid prefix length. If unspecified, a range with the default prefix will be allocated for this VPC.
+	Range *string `json:"range,omitempty" tf:"range,omitempty"`
+}
+
+type IPv6Parameters struct {
+
+	// Indicates the labeled IPv6 Inventory that the VPC Prefix should be allocated from.
+	// +kubebuilder:validation:Optional
+	AllocationClass *string `json:"allocationClass,omitempty" tf:"allocation_class,omitempty"`
+
+	// An existing IPv6 prefix owned by the current account or a forward slash (/) followed by a valid prefix length. If unspecified, a range with the default prefix will be allocated for this VPC.
+	// +kubebuilder:validation:Optional
+	Range *string `json:"range,omitempty" tf:"range,omitempty"`
+}
+
 type VPCInitParameters struct {
 
 	// The user-defined description of this VPC.
 	// The user-defined description of this VPC.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
+
+	IPv6 []IPv6InitParameters `json:"ipv6,omitempty" tf:"ipv6,omitempty"`
 
 	// The label of the VPC. This field can only contain ASCII letters, digits and dashes.
 	// The label of the VPC. Only contains ascii letters, digits and dashes
@@ -41,6 +75,8 @@ type VPCObservation struct {
 	// The ID of the VPC.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
+	IPv6 []IPv6Observation `json:"ipv6,omitempty" tf:"ipv6,omitempty"`
+
 	// The label of the VPC. This field can only contain ASCII letters, digits and dashes.
 	// The label of the VPC. Only contains ascii letters, digits and dashes
 	Label *string `json:"label,omitempty" tf:"label,omitempty"`
@@ -60,6 +96,9 @@ type VPCParameters struct {
 	// The user-defined description of this VPC.
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
+
+	// +kubebuilder:validation:Optional
+	IPv6 []IPv6Parameters `json:"ipv6,omitempty" tf:"ipv6,omitempty"`
 
 	// The label of the VPC. This field can only contain ASCII letters, digits and dashes.
 	// The label of the VPC. Only contains ascii letters, digits and dashes

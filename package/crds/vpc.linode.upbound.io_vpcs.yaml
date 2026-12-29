@@ -77,6 +77,21 @@ spec:
                       The user-defined description of this VPC.
                       The user-defined description of this VPC.
                     type: string
+                  ipv6:
+                    items:
+                      properties:
+                        allocationClass:
+                          description: Indicates the labeled IPv6 Inventory that the
+                            VPC Prefix should be allocated from.
+                          type: string
+                        range:
+                          description: An existing IPv6 prefix owned by the current
+                            account or a forward slash (/) followed by a valid prefix
+                            length. If unspecified, a range with the default prefix
+                            will be allocated for this VPC.
+                          type: string
+                      type: object
+                    type: array
                   label:
                     description: |-
                       The label of the VPC. This field can only contain ASCII letters, digits and dashes.
@@ -106,6 +121,21 @@ spec:
                       The user-defined description of this VPC.
                       The user-defined description of this VPC.
                     type: string
+                  ipv6:
+                    items:
+                      properties:
+                        allocationClass:
+                          description: Indicates the labeled IPv6 Inventory that the
+                            VPC Prefix should be allocated from.
+                          type: string
+                        range:
+                          description: An existing IPv6 prefix owned by the current
+                            account or a forward slash (/) followed by a valid prefix
+                            length. If unspecified, a range with the default prefix
+                            will be allocated for this VPC.
+                          type: string
+                      type: object
+                    type: array
                   label:
                     description: |-
                       The label of the VPC. This field can only contain ASCII letters, digits and dashes.
@@ -311,6 +341,26 @@ spec:
                   id:
                     description: The ID of the VPC.
                     type: string
+                  ipv6:
+                    items:
+                      properties:
+                        allocatedRange:
+                          description: (Read-Only) The value of range computed by
+                            the API. This is necessary when needing to access the
+                            range for an implicit allocation.
+                          type: string
+                        allocationClass:
+                          description: Indicates the labeled IPv6 Inventory that the
+                            VPC Prefix should be allocated from.
+                          type: string
+                        range:
+                          description: An existing IPv6 prefix owned by the current
+                            account or a forward slash (/) followed by a valid prefix
+                            length. If unspecified, a range with the default prefix
+                            will be allocated for this VPC.
+                          type: string
+                      type: object
+                    type: array
                   label:
                     description: |-
                       The label of the VPC. This field can only contain ASCII letters, digits and dashes.

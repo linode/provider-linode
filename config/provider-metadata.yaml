@@ -9,15 +9,40 @@ resources:
             - name: myaccount
               manifest: |-
                 {
-                  "backups_enabled": "true",
-                  "longview_subscription": "longview-40"
+                  "backups_enabled": "true"
                 }
         argumentDocs:
             backups_enabled: '- (Optional) The account-wide backups default. If true, all Linodes created will automatically be enrolled in the Backups service. If false, Linodes will not be enrolled by default, but may still be enrolled on creation or later.'
-            longview_subscription: '- (Optional) The Longview Pro tier you are currently subscribed to. The value must be a Longview Subscription ID or null for Longview Free.'
+            interfaces_for_new_linodes: '- (Optional) Type of interfaces for new Linode instances. Available values are "legacy_config_only", "legacy_config_default_but_linode_allowed", "linode_default_but_legacy_config_allowed", and "linode_only".'
+            longview_subscription: '- (Deprecated) The Longview Pro tier you are currently subscribed to.'
+            maintenance_policy: '- (Optional) The default maintenance policy for this account. Examples are "linode/migrate" and "linode/power_off_on". Defaults to "linode/migrate".'
             managed: '- Enables monitoring for connectivity, response, and total request time.'
             network_helper: '- (Optional) Enables network helper across all users by default for new Linodes and Linode Configs.'
             object_storage: '- A string describing the status of this account’s Object Storage service enrollment.'
+        importStatements: []
+    linode_consumer_image_share_group_token:
+        subCategory: ""
+        description: Manages a token for an Image Share Group.
+        name: linode_consumer_image_share_group_token
+        title: linode_consumer_image_share_group_token
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "label": "example-token",
+                  "valid_for_sharegroup_uuid": "03fbb93e-c27d-4c4a-9180-67f6e0cd74ca"
+                }
+        argumentDocs:
+            created: '- When the token was created.'
+            expiry: '- When the token will expire.'
+            label: '- (Optional) A label for the token.'
+            sharegroup_label: '- The label of the Image Share Group that the token is for.'
+            sharegroup_uuid: '- The UUID of the Image Share Group that the token is for.'
+            status: '- The status of the token.'
+            token: '- The one-time-use token to be provided to the Image Share Group Producer.'
+            token_uuid: '- The UUID of the token.'
+            updated: '- When the token was last updated.'
+            valid_for_sharegroup_uuid: '- (Required) The UUID of the Image Share Group for which to create a token.'
         importStatements: []
     linode_database_access_controls:
         subCategory: ""
@@ -31,13 +56,13 @@ resources:
                   "allow_list": [
                     "${linode_instance.my-instance.ip_address}"
                   ],
-                  "database_id": "${linode_database_mysql.my-db.id}",
+                  "database_id": "${linode_database_mysql_v2.my-db.id}",
                   "database_type": "mysql"
                 }
               references:
-                database_id: linode_database_mysql.my-db.id
+                database_id: linode_database_mysql_v2.my-db.id
               dependencies:
-                linode_database_mysql.my-db: |-
+                linode_database_mysql_v2.my-db: |-
                     {
                       "engine_id": "mysql/8.0.30",
                       "label": "mydatabase",
@@ -46,7 +71,7 @@ resources:
                     }
                 linode_instance.my-instance: |-
                     {
-                      "image": "linode/alpine3.19",
+                      "image": "linode/arch",
                       "label": "myinstance",
                       "region": "us-southeast",
                       "type": "g6-nanode-1"
@@ -55,73 +80,6 @@ resources:
             allow_list: '- (Required) A list of IP addresses that can access the Managed Database. Each item can be a single IP address or a range in CIDR format.'
             database_id: '- (Required) The unique ID of the target database.'
             database_type: '- (Required) The unique type of the target database. (mysql, postgresql)'
-        importStatements: []
-    linode_database_mysql:
-        subCategory: ""
-        description: Manages a Linode MySQL Database.
-        name: linode_database_mysql
-        title: linode_database_mysql
-        examples:
-            - name: foobar
-              manifest: |-
-                {
-                  "engine_id": "mysql/8.0.30",
-                  "label": "mydatabase",
-                  "region": "us-southeast",
-                  "type": "g6-nanode-1"
-                }
-            - name: foobar
-              manifest: |-
-                {
-                  "allow_list": [
-                    "0.0.0.0/0"
-                  ],
-                  "cluster_size": 3,
-                  "encrypted": true,
-                  "engine_id": "mysql/8.0.30",
-                  "label": "mydatabase",
-                  "region": "us-southeast",
-                  "replication_type": "asynch",
-                  "ssl_connection": true,
-                  "type": "g6-nanode-1",
-                  "updates": [
-                    {
-                      "day_of_week": "saturday",
-                      "duration": 1,
-                      "frequency": "monthly",
-                      "hour_of_day": 22,
-                      "week_of_month": 2
-                    }
-                  ]
-                }
-        argumentDocs:
-            allow_list: '- (Optional) A list of IP addresses that can access the Managed Database. Each item can be a single IP address or a range in CIDR format. Use linode_database_access_controls to manage your allow list separately.'
-            asynch: or semi_synch for a high availability cluster.
-            ca_cert: '- The base64-encoded SSL CA certificate for the Managed Database instance.'
-            cluster_size: '- (Optional) The number of Linode Instance nodes deployed to the Managed Database. (default 1)'
-            created: '- When this Managed Database was created.'
-            encrypted: '- (Optional) Whether the Managed Databases is encrypted. (default false)'
-            engine: '- The Managed Database engine. (e.g. mysql)'
-            engine_id: '- (Required) The Managed Database engine in engine/version format. (e.g. mysql/8.0.30)'
-            host_primary: '- The primary host for the Managed Database.'
-            host_secondary: '- The secondary/private network host for the Managed Database.'
-            id: '- The ID of the Managed Database.'
-            label: '- (Required) A unique, user-defined string referring to the Managed Database.'
-            none: for a single node cluster.
-            region: '- (Required) The region to use for the Managed Database.'
-            replication_type: '- (Optional) The replication method used for the Managed Database. (none, asynch, semi_synch; default none)'
-            root_password: '- The randomly-generated root password for the Managed Database instance.'
-            root_username: '- The root username for the Managed Database instance.'
-            ssl_connection: '- (Optional) Whether to require SSL credentials to establish a connection to the Managed Database. (default false)'
-            status: '- The operating status of the Managed Database.'
-            type: '- (Required) The Linode Instance type used for the nodes of the  Managed Database instance.'
-            updated: '- When this Managed Database was last updated.'
-            updates.day_of_week: '- (Required) The day to perform maintenance. (monday, tuesday, ...)'
-            updates.duration: '- (Required) The maximum maintenance window time in hours. (1..3)'
-            updates.frequency: '- (Required) Whether maintenance occurs on a weekly or monthly basis. (weekly, monthly)'
-            updates.hour_of_day: '- (Required) The hour to begin maintenance based in UTC time. (0..23)'
-            updates.week_of_month: '- (Optional) The week of the month to perform monthly frequency updates. Required for monthly frequency updates. (1..4)'
-            version: '- The Managed Database engine version. (e.g. v8.0.26)'
         importStatements: []
     linode_database_mysql_v2:
         subCategory: ""
@@ -211,6 +169,19 @@ resources:
                   "region": "us-mia",
                   "type": "g6-nanode-1"
                 }
+            - name: foobar
+              manifest: |-
+                {
+                  "engine_id": "mysql/16",
+                  "label": "mydatabase",
+                  "private_network": {
+                    "public_access": false,
+                    "subnet_id": 456,
+                    "vpc_id": 123
+                  },
+                  "region": "us-mia",
+                  "type": "g6-nanode-1"
+                }
         argumentDocs:
             allow_list: '- (Optional) A list of IP addresses that can access the Managed Database. Each item can be a single IP address or a range in CIDR format. Use linode_database_access_controls to manage your allow list separately.'
             ca_cert: '- The base64-encoded SSL CA certificate for the Managed Database.'
@@ -259,6 +230,9 @@ resources:
             pending_updates.planned_for: '- The date and time a maintenance update will be applied.'
             platform: '- The back-end platform for relational databases used by the service.'
             port: '- The access port for this Managed Database.'
+            private_network.public_access: '- (Optional) Set to true to allow clients outside the VPC to connect to the database using a public IP address. (Default false)'
+            private_network.subnet_id: '- (Required) The ID of the VPC subnet to restrict access to this database using.'
+            private_network.vpc_id: '- (Required) The ID of the virtual private cloud (VPC) to restrict access to this database using.'
             region: '- (Required) The region to use for the Managed Database.'
             root_password: '- The randomly-generated root password for the Managed Database instance.'
             root_username: '- The root username for the Managed Database instance.'
@@ -271,77 +245,6 @@ resources:
             updates.duration: '- (Required) The maximum maintenance window time in hours. (1..3)'
             updates.frequency: '- (Required) The frequency at which maintenance occurs. (weekly)'
             updates.hour_of_day: '- (Required) The hour to begin maintenance based in UTC time. (0..23)'
-            version: '- The Managed Database engine version. (e.g. 13.2)'
-        importStatements: []
-    linode_database_postgresql:
-        subCategory: ""
-        description: Manages a Linode PostgreSQL Database.
-        name: linode_database_postgresql
-        title: linode_database_postgresql
-        examples:
-            - name: foobar
-              manifest: |-
-                {
-                  "engine_id": "postgresql/13.2",
-                  "label": "mydatabase",
-                  "region": "us-southeast",
-                  "type": "g6-nanode-1"
-                }
-            - name: foobar
-              manifest: |-
-                {
-                  "allow_list": [
-                    "0.0.0.0/0"
-                  ],
-                  "cluster_size": 3,
-                  "encrypted": true,
-                  "engine_id": "postgresql/13.2",
-                  "label": "mydatabase",
-                  "region": "us-southeast",
-                  "replication_commit_type": "remote_write",
-                  "replication_type": "semi_synch",
-                  "ssl_connection": true,
-                  "type": "g6-nanode-1",
-                  "updates": [
-                    {
-                      "day_of_week": "saturday",
-                      "duration": 1,
-                      "frequency": "monthly",
-                      "hour_of_day": 22,
-                      "week_of_month": 2
-                    }
-                  ]
-                }
-        argumentDocs:
-            allow_list: '- (Optional) A list of IP addresses that can access the Managed Database. Each item can be a single IP address or a range in CIDR format. Use linode_database_access_controls to manage your allow list separately.'
-            asynch: or semi_synch for a high availability cluster.
-            ca_cert: '- The base64-encoded SSL CA certificate for the Managed Database instance.'
-            cluster_size: '- (Optional) The number of Linode Instance nodes deployed to the Managed Database. (default 1)'
-            created: '- When this Managed Database was created.'
-            encrypted: '- (Optional) Whether the Managed Databases is encrypted. (default false)'
-            engine: '- The Managed Database engine. (e.g. postgresql)'
-            engine_id: '- (Required) The Managed Database engine in engine/version format. (e.g. postgresql/13.2)'
-            host_primary: '- The primary host for the Managed Database.'
-            host_secondary: '- The secondary/private network host for the Managed Database.'
-            id: '- The ID of the Managed Database.'
-            label: '- (Required) A unique, user-defined string referring to the Managed Database.'
-            local: or off for the asynch replication type.
-            none: for a single node cluster.
-            "on": ', remote_write, or remote_apply for the semi_synch replication type.'
-            region: '- (Required) The region to use for the Managed Database.'
-            replication_commit_type: '- (Optional) The synchronization level of the replicating server. (on, local, remote_write, remote_apply, off; default off)'
-            replication_type: '- (Optional) The replication method used for the Managed Database. (none, asynch, semi_synch; default none)'
-            root_password: '- The randomly-generated root password for the Managed Database instance.'
-            root_username: '- The root username for the Managed Database instance.'
-            ssl_connection: '- (Optional) Whether to require SSL credentials to establish a connection to the Managed Database. (default false)'
-            status: '- The operating status of the Managed Database.'
-            type: '- (Required) The Linode Instance type used for the nodes of the  Managed Database instance.'
-            updated: '- When this Managed Database was last updated.'
-            updates.day_of_week: '- (Required) The day to perform maintenance. (monday, tuesday, ...)'
-            updates.duration: '- (Required) The maximum maintenance window time in hours. (1..3)'
-            updates.frequency: '- (Required) Whether maintenance occurs on a weekly or monthly basis. (weekly, monthly)'
-            updates.hour_of_day: '- (Required) The hour to begin maintenance based in UTC time. (0..23)'
-            updates.week_of_month: '- (Optional) The week of the month to perform monthly frequency updates. Required for monthly frequency updates. (1..4)'
             version: '- The Managed Database engine version. (e.g. 13.2)'
         importStatements: []
     linode_database_postgresql_v2:
@@ -451,6 +354,19 @@ resources:
                   "region": "us-mia",
                   "type": "g6-nanode-1"
                 }
+            - name: foobar
+              manifest: |-
+                {
+                  "engine_id": "postgresql/16",
+                  "label": "mydatabase",
+                  "private_network": {
+                    "public_access": false,
+                    "subnet_id": 456,
+                    "vpc_id": 123
+                  },
+                  "region": "us-mia",
+                  "type": "g6-nanode-1"
+                }
         argumentDocs:
             allow_list: '- (Optional) A list of IP addresses that can access the Managed Database. Each item can be a single IP address or a range in CIDR format. Use linode_database_access_controls to manage your allow list separately.'
             ca_cert: '- The base64-encoded SSL CA certificate for the Managed Database.'
@@ -518,6 +434,9 @@ resources:
             pending_updates.planned_for: '- The date and time a maintenance update will be applied.'
             platform: '- The back-end platform for relational databases used by the service.'
             port: '- The access port for this Managed Database.'
+            private_network.public_access: '- (Optional) Set to true to allow clients outside the VPC to connect to the database using a public IP address. (Default false)'
+            private_network.subnet_id: '- (Required) The ID of the VPC subnet to restrict access to this database using.'
+            private_network.vpc_id: '- (Required) The ID of the virtual private cloud (VPC) to restrict access to this database using.'
             region: '- (Required) The region to use for the Managed Database.'
             root_password: '- The randomly-generated root password for the Managed Database instance.'
             root_username: '- The root username for the Managed Database instance.'
@@ -652,6 +571,7 @@ resources:
             entity_id: '- The ID of the underlying entity this device references (i.e. the Linode''s ID).'
             id: '- The ID of the Firewall.'
             inbound_policy: '- (Required) The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property of the Firewall Rule. (ACCEPT, DROP)'
+            interfaces: '- (Optional) A list of IDs of Linode Interfaces this Firewall should govern network traffic for.'
             ipv4: '- (Optional) A list of IPv4 addresses or networks. Must be in IP/mask (CIDR) format.'
             ipv6: '- (Optional) A list of IPv6 addresses or networks. Must be in IP/mask (CIDR) format.'
             label: '- (Required) This Firewall''s unique label.'
@@ -713,6 +633,62 @@ resources:
             entity_type: '- (Optional) The type of the entity to attach. (default: linode)'
             firewall_id: '- (Required) The unique ID of the target Firewall.'
             updated: '- When the Firewall Device was last updated.'
+        importStatements: []
+    linode_firewall_settings:
+        subCategory: ""
+        description: Manages Linode account-level firewall settings.
+        name: linode_firewall_settings
+        title: linode_firewall_settings
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "default_firewall_ids": {
+                    "linode": 12345,
+                    "nodebalancer": 12345,
+                    "public_interface": 12345,
+                    "vpc_interface": 12345
+                  }
+                }
+        argumentDocs:
+            default_firewall_ids: '- (Optional) A map of default firewall IDs for various interfaces.'
+            linode: '- (Optional) The Linode''s default firewall.'
+            nodebalancer: '- (Optional) The NodeBalancer''s default firewall.'
+            public_interface: '- (Optional) The public interface''s default firewall.'
+            vpc_interface: '- (Optional) The VPC interface''s default firewall.'
+        importStatements: []
+    linode_iam_user:
+        subCategory: ""
+        description: Manages IAM details about a Linode user.
+        name: linode_iam_user
+        title: linode_iam_user
+        examples:
+            - name: foo
+              manifest: |-
+                {
+                  "account_access": [
+                    "account_event_viewer",
+                    "account_maintenance_viewer",
+                    "account_notification_viewer",
+                    "account_oauth_client_admin"
+                  ],
+                  "entity_access": [
+                    {
+                      "id": 1111111,
+                      "roles": [
+                        "volume_admin"
+                      ],
+                      "type": "volume"
+                    }
+                  ],
+                  "username": "foo"
+                }
+        argumentDocs:
+            account_access: '- A list of account level roles the user currently has.'
+            id: '- The unique ID for the entity.'
+            roles: '- A list of the roles for this entity and specific user.'
+            type: '- The type of product for the entity. (eg. Volume)'
+            username: '- (Required) The unique username of this User.'
         importStatements: []
     linode_image:
         subCategory: ""
@@ -790,13 +766,23 @@ resources:
             file_hash: '- (Optional) The MD5 hash of the file to be uploaded. This is used to trigger file updates.'
             file_path: '- (Required) The path of the image file to be uploaded.'
             id: '- The unique ID of this Image.  The ID of private images begin with private/ followed by the numeric identifier of the private image, for example private/12345.'
+            image_sharing: '- Details about image sharing, including who the image is shared with and by. (Note: v4beta only and may not currently be available to all users.)'
             is_public: '- True if the Image is public.'
+            is_shared: '- True if the Image is shared. (Note: v4beta only and may not currently be available to all users.)'
             label: '- (Required) A short description of the Image. Labels cannot contain special characters.'
             linode_id: '- (Required) The ID of the Linode that this Image will be created from.'
             region: '- (Required) The region of the image. See all regions here.'
             replica_regions: '- (Optional) A list of regions that customer wants to replicate this image in. At least one valid region is required and only core regions allowed. Existing images in the regions not passed will be removed. See Replicate an Image here for more details.'
             replications: '- A list of image replications region and corresponding status.'
+            shared_by: '- Details about who the image is shared by.'
+            shared_with: '- Details about who the image is shared with.'
+            sharegroup_count: '- The number of sharegroups the private image is present in.'
+            sharegroup_id: '- The sharegroup_id from the im_ImageShare row.'
+            sharegroup_label: '- The label from the associated im_ImageShareGroup row.'
+            sharegroup_list_url: '- The GET api url to view the sharegroups in which the image is shared.'
+            sharegroup_uuid: '- The sharegroup_uuid from the im_ImageShare row.'
             size: '- The minimum size this Image needs to deploy. Size is in MB.'
+            source_image_id: '- The image id of the base image (will only be shown to producers, will be null for consumers).'
             status: '- The status of an image replica.'
             tags: '- (Optional) A list of customized tags.'
             timeouts.create: '- (Defaults to 30 mins) Used when creating the instance image (until the instance is available)'
@@ -826,6 +812,17 @@ resources:
                   "tags": [
                     "foo"
                   ],
+                  "type": "g6-standard-1"
+                }
+            - name: web
+              manifest: |-
+                {
+                  "authorized_keys": [
+                    "ssh-rsa AAAA...Gw== user@example.local"
+                  ],
+                  "image": "linode/ubuntu22.04",
+                  "label": "simple_instance",
+                  "region": "us-central",
                   "type": "g6-standard-1"
                 }
             - name: web
@@ -927,12 +924,13 @@ resources:
             alerts.0.network_in: '- (Optional) The amount of incoming traffic, in Mbit/s, required to trigger an alert. If the average incoming traffic over two hours exceeds this value, we''ll send you an alert. If this is set to 0 (zero), the alert is disabled.'
             alerts.0.network_out: '- (Optional) The amount of outbound traffic, in Mbit/s, required to trigger an alert. If the average outbound traffic over two hours exceeds this value, we''ll send you an alert. If this is set to 0 (zero), the alert is disabled.'
             alerts.0.transfer_quota: '- (Optional) The percentage of network transfer that may be used before an alert is triggered. When this value is exceeded, we''ll alert you. If this is set to 0 (zero), the alert is disabled.'
-            authorized_keys: '- (Optional with image) A list of SSH public keys to deploy for the root user on the newly created Linode. This value can not be imported. Changing'
-            authorized_users: '- (Optional with image) A list of Linode usernames. If the usernames have associated SSH keys, the keys will be appended to the root user''s ~/.ssh/authorized_keys file automatically. This value can not be imported. Changing'
+            authorized_keys: '- (Optional) A list of SSH public keys to deploy for the root user on the newly created Linode. When image is provided, at least one of root_pass, authorized_keys, or authorized_users must be specified. This value can not be imported. Changing'
+            authorized_users: '- (Optional) A list of Linode usernames. If the usernames have associated SSH keys, the keys will be appended to the root user''s ~/.ssh/authorized_keys file automatically. When image is provided, at least one of root_pass, authorized_keys, or authorized_users must be specified. This value can not be imported. Changing'
             backup_id: '- (Optional) A Backup ID from another Linode''s available backups. Your User must have read_write access to that Linode, the Backup must have a status of successful, and the Linode must be deployed to the same region as the Backup. See /linode/instances/{linodeId}/backups for a Linode''s available backups. This field and the image field are mutually exclusive. This value can not be imported. Changing'
             backups: '- Information about this Linode''s backups status.'
             backups_enabled: '- (Optional) If this field is set to true, the created Linode will automatically be enrolled in the Linode Backup service. This will incur an additional charge. The cost for the Backup service is dependent on the Type of Linode deployed.'
             boot_config_label: '- (Optional) The Label of the Instance Config that should be used to boot the Linode instance.  If there is only one config, the label of that config will be used as the boot_config_label. This value can not be imported.'
+            boot_size: '- (Optional) The size of the boot disk in MB for the newly-created Linode. Must be at least 8192 MB. The combined boot_size and swap_size must not exceed the total disk size provided by the instance''s plan. This value can not be imported. Changing'
             booted: '- (Optional) If true, then the instance is kept or converted into in a running state. If false, the instance will be shutdown. If unspecified, the Linode''s power status will not be managed by the Provider.'
             config: block
             day: '-  The day of the week that your Linode''s weekly Backup is taken. If not set manually, a day will be chosen for you. Backups are taken every day, but backups taken on this day are preferred when selecting backups to retain for a longer period.  If not set manually, then when backups are initially enabled, this may come back as "Scheduling" until the day is automatically selected.'
@@ -942,9 +940,11 @@ resources:
             devices.memory_limit: '- (Optional) - Defaults to the total RAM of the Linode'
             devices.root_device: '- (Optional) - The root device to boot. The corresponding disk must be attached to a device slot.  Example: "/dev/sda"'
             devices.run_level: '- (Optional) - Defines the state of your Linode after booting. Defaults to "default".'
-            devices.sda: '... sdh - (Optional) The SDA-SDH slots, represent the Linux block device nodes for the first 8 disks attached to the Linode.  Each device must be suplied sequentially.  The device can be either a Disk or a Volume identified by disk_label or volume_id. Only one disk identifier is permitted per slot. Devices mapped from sde through sdh are unavailable in "fullvirt" virt_mode.'
+            devices.sda: '... sdbl - (Optional) Device slots for attaching disks and volumes (named sda-sdz, sdaa-sdaz, sdba-sdbl). The maximum number of available devices is determined by the instance type''s RAM (up to 64 devices). Each slot accepts either a Disk or Volume via disk_label or volume_id.'
             devices.virt_mode: '- (Optional) - Controls the virtualization mode. Defaults to "paravirt".'
             disk_encryption: '- (Optional) The disk encryption policy for this instance. (enabled, disabled; default enabled in supported regions)'
+            disk_id: '- (Computed) The Disk ID of the associated disk_label, if used.'
+            disk_label: '- (Optional) The label of the disk to map to this device slot.'
             distro: '- (Optional) Controls the behavior of the Linode Config''s Distribution Helper setting.'
             enabled: '- If this Linode has the Backup service enabled.'
             filesystem: '- (Optional) The Disk filesystem can be one of: "raw", "swap", "ext3", "ext4", or "initrd" which has a max size of 32mb and can be used in the config initrd (not currently supported in this Terraform Provider).'
@@ -954,6 +954,7 @@ resources:
             helpers: '- (Options) Helpers enabled when booting to this Linode Config.'
             id: '- (Computed) The ID of the disk in the Linode API.'
             image: '- (Optional) An Image ID to deploy the Disk from. Official Linode Images start with linode/, while your Images start with private/. See images for more information on the Images available for you to use. Examples are linode/debian12, linode/fedora39, linode/ubuntu22.04, linode/arch, and private/12345. See all images here (Requires a personal access token; docs here). This value can not be imported. Changing'
+            interface_generation: '- (Optional) Specifies the interface type for the Linode. If set to linode, Linode interfaces must be created using a separate resource before this Linode can be booted. (linode, legacy_config; default is determined by the account interfaces_for_new_linodes setting)'
             ip_address: '- A string containing the Linode''s public IP address.'
             ip_ranges: '- IPv4 CIDR VPC Subnet ranges that are routed to this Interface. IPv6 ranges are also available to select participants in the Beta program.'
             ipam_address: '- (Optional) This Network Interface’s private IP address in Classless Inter-Domain Routing (CIDR) notation. (e.g. 10.0.0.1/24) This field is only allowed for interfaces with the vlan purpose.'
@@ -961,12 +962,18 @@ resources:
             ipv4.nat_1_1: '- (Optional) The public IP that will be used for the one-to-one NAT purpose. If this is any, the public IPv4 address assigned to this Linode is used on this interface and will be 1:1 NATted with the VPC IPv4 address.'
             ipv4.vpc: '- (Optional) The IP from the VPC subnet to use for this interface. A random address will be assigned if this is not specified in a VPC interface.'
             ipv6: '- This Linode''s IPv6 SLAAC addresses. This address is specific to a Linode, and may not be shared.  The prefix (/128) is included in this attribute.'
+            ipv6.is_public: '- (Optional) If true, connections from the interface to IPv6 addresses outside the VPC, and connections from IPv6 addresses outside the VPC to the interface will be permitted. (Default: false)'
+            kernel: '- (Optional) The kernel to deploy with when creating a Linode. Example values are linode/latest-64bit, linode/grub2, etc. See all kernels here. This value can not be imported. Changing'
             label: '- (Optional) The Linode''s label is for display purposes only. If no label is provided for a Linode, a default will be assigned.'
+            linode_instance_interface: resource
             lke_cluster_id: '- If applicable, the ID of the LKE cluster this instance is a part of.'
+            locks: '- (Read-Only) A list of locks applied to this Linode.'
+            maintenance_policy: '- (Optional) The maintenance policy of this Linode instance. Examples are "linode/migrate" and "linode/power_off_on". Defaults to the default maintenance policy of the account.'
             metadata.0.user_data: '- (Optional) The base64-encoded user-defined data exposed to this instance through the Linode Metadata service. Refer to the base64encode(...) function for information on encoding content for this field.'
             migration_type: '- (Optional) The type of migration to use when updating the type or region of a Linode. (cold, warm; default cold)'
             modules_dep: '- (Optional) Creates a modules dependency file for the Kernel you run.'
             network: '- (Optional) Controls the behavior of the Linode Config''s Network Helper setting, used to automatically configure additional IP addresses assigned to this instance.'
+            network_helper: '- (Optional) Enables the Network Helper feature. The default value is determined by the network_helper setting in the account settings.'
             placement_group: '- Information about the Placement Group this Linode is assigned to.'
             placement_group.0.id: '- (Optional) The ID of the Placement Group to assign this Linode to.'
             placement_group_externally_managed: '- (Optional) If true, changes to the Linode''s assigned Placement Group will be ignored. This is necessary when using this resource in conjunction with the linode_placement_group_assignment resource.'
@@ -976,15 +983,17 @@ resources:
             private_ip: '- (Optional) If true, the created Linode will have private networking enabled, allowing use of the 192.168.128.0/17 network within the Linode''s region. It can be enabled on an existing Linode but it can''t be disabled.'
             private_ip_address: '- This Linode''s Private IPv4 Address, if enabled.  The regional private IP address range, 192.168.128.0/17, is shared by all Linode Instances in a region.'
             purpose: '- (Required) The type of interface. (public, vlan, vpc)'
+            range.allocated_range: '- (Read-Only) The value of range computed by the API. This is necessary when needing to access the range implicitly allocated using auto.'
+            range.range: '- (Optional) A prefix to add to this interface, or auto for a new IPv6 prefix to be automatically allocated.'
             read_only: '- (Optional) If true, this Disk is read-only.'
             region: '- (Required) This is the location where the Linode is deployed. Examples are "us-east", "us-west", "ap-south", etc. See all regions here. Changing .'
             resize_disk: '- (Optional) If true, changes in Linode type will attempt to upsize or downsize implicitly created disks. This must be false if explicit disks are defined. This is an irreversible action as Linode disks cannot be automatically downsized.'
-            root_pass: '- (Required with image) The initial password for the root user account. This value can not be imported. Changing  If omitted, a random password will be generated but will not be stored in Terraform state.'
-            sda.disk_id: '- (Computed) The Disk ID of the associated disk_label, if used.'
-            sda.disk_label: '- (Optional) The label of the disk to map to this device slot.'
-            sda.volume_id: '- (Optional) The Volume ID to map to this device slot.'
+            root_pass: '- (Optional with image) The initial password for the root user account. When image is provided, at least one of root_pass, authorized_keys, or authorized_users must be specified. Updating this field in-place causes Terraform to request a root password reset via the Linode API, which may require powering the Linode off and back on to apply the change. When skip_implicit_reboots is enabled and the instance is running, the provider may be unable to perform the required reboot and the update can fail. Plan for potential downtime when changing this value. This value can not be imported.'
             shared_ipv4: '- (Optional) A set of IPv4 addresses to be shared with the Instance. These IP addresses can be both private and public, but must be in the same region as the instance.'
             size: '- (Required) The size of the Disk in MB.'
+            slaac.address: '- (Read-Only) The SLAAC address chosen for this interface.'
+            slaac.allocated_range: '- (Read-Only) The value of range computed by the API. This is necessary when needing to access the range implicitly allocated using auto.'
+            slaac.range: '- (Optional) A prefix to add to this interface, or auto for a new IPv6 prefix to be automatically allocated.'
             specs.0.accelerated_devices: '- The number of VPUs this Linode has access to.'
             specs.0.disk: '-  The amount of storage space, in GB. this Linode has access to. A typical Linode will divide this space between a primary disk with an image deployed to it, and a swap disk, usually 512 MB. This is the default configuration created when deploying a Linode with an image through POST /linode/instances.'
             specs.0.gpus: '- The number of GPUs this Linode has access to.'
@@ -1002,6 +1011,7 @@ resources:
             timeouts.update: '- (Defaults to 1 hour) Used when stopping and starting the instance when necessary during update - e.g. when changing instance type'
             type: '- (Required) The Linode type defines the pricing, CPU, disk, and RAM specs of the instance. Examples are "g6-nanode-1", "g6-standard-2", "g6-highmem-16", "g6-dedicated-16", etc. See all types here.'
             updatedb_disabled: '- (Optional) Disables updatedb cron job to avoid disk thrashing.'
+            volume_id: '- (Optional) The Volume ID to map to this device slot.'
             vpc: purpose.
             vpc_id: '- The ID of VPC which this interface is attached to.'
             watchdog_enabled: '- (Optional) The watchdog, named Lassie, is a Shutdown Watchdog that monitors your Linode and will reboot it if it powers off unexpectedly. It works by issuing a boot job when your Linode powers off without a shutdown job being responsible. To prevent a loop, Lassie will give up if there have been more than 5 boot jobs issued within 15 minutes.'
@@ -1144,11 +1154,13 @@ resources:
             booted: '- (Optional) If true, the Linode will be booted into this config. If another config is booted, the Linode will be rebooted into this config. If false, the Linode will be shutdown only if it is currently booted into this config. If undefined, the config will alter the boot status of the Linode.'
             comments: '- (Optional) Optional field for arbitrary User comments on this Config.'
             devtmpfs_automount: '- (Optional) Populates the /dev directory early during boot without udev. (default true)'
+            disk_id: '- (Optional) The Disk ID to map to this device slot'
             distro: '- (Optional) Helps maintain correct inittab/upstart console device. (default true)'
             ip_ranges: '- (Optional) IPv4 CIDR VPC Subnet ranges that are routed to this Interface. IPv6 ranges are also available to select participants in the Beta program.'
             ipam_address: '- (Optional) This Network Interface’s private IP address in Classless Inter-Domain Routing (CIDR) notation. (e.g. 10.0.0.1/24) This field is only allowed for interfaces with the vlan purpose.'
             ipv4.nat_1_1: '- (Optional) The public IP that will be used for the one-to-one NAT purpose. If this is any, the public IPv4 address assigned to this Linode is used on this interface and will be 1:1 NATted with the VPC IPv4 address.'
             ipv4.vpc: '- (Optional) The IP from the VPC subnet to use for this interface. A random address will be assigned if this is not specified in a VPC interface.'
+            ipv6.is_public: '- (Optional) If true, connections from the interface to IPv6 addresses outside the VPC, and connections from IPv6 addresses outside the VPC to the interface will be permitted. (Default: false)'
             kernel: '- (Optional) A Kernel ID to boot a Linode with. Default is linode/latest-64bit. Examples are linode/latest-64bit, linode/grub2, linode/direct-disk, etc. See all kernels here. Note that this is a paginated API endpoint (docs).'
             label: '- (Required) The Config’s label for display purposes only.'
             linode_id: '- (Required) The ID of the Linode to create this configuration profile under.'
@@ -1157,14 +1169,18 @@ resources:
             network: '- (Optional) Automatically configures static networking. (default true)'
             primary: '- (Optional) Whether the interface is the primary interface that should have the default route for this Linode. This field is only allowed for interfaces with the public or vpc purpose.'
             purpose: '- (Required) The type of interface. (public, vlan, vpc)'
+            range.allocated_range: '- (Read-Only) The value of range computed by the API. This is necessary when needing to access the range implicitly allocated using auto.'
+            range.range: '- (Optional) A prefix to add to this interface, or auto for a new IPv6 prefix to be automatically allocated.'
             root_device: '- (Optional) The root device to boot. (default /dev/sda)'
             run_level: '- (Optional) Defines the state of your Linode after booting. (default, single, binbash)'
-            sda: '... sdh - (Optional) The SDA-SDH slots, represent the Linux block device nodes for the first 8 disks attached to the Linode.  Each device must be suplied sequentially.  The device can be either a Disk or a Volume identified by disk_id or volume_id. Only one disk identifier is permitted per slot. Devices mapped from sde through sdh are unavailable in "fullvirt" virt_mode.'
-            sda.disk_id: '- (Optional) The Disk ID to map to this device slot'
-            sda.volume_id: '- (Optional) The Volume ID to map to this device slot.'
+            sda: '... sdbl - (Optional) Device slots for attaching disks and volumes (named sda-sdz, sdaa-sdaz, sdba-sdbl). The maximum number of available devices is determined by the instance type''s RAM (up to 64 devices). Each slot accepts either a Disk or Volume via disk_id or volume_id.'
+            slaac.address: '- (Read-Only) The SLAAC address chosen for this interface.'
+            slaac.allocated_range: '- (Read-Only) The value of range computed by the API. This is necessary when needing to access the range implicitly allocated using auto.'
+            slaac.range: '- (Optional) A prefix to add to this interface, or auto for a new IPv6 prefix to be automatically allocated.'
             subnet_id: '- (Optional) The name of the VPC Subnet to join. This field is only allowed and required for interfaces with the vpc purpose.'
             updatedb_disabled: '- (Optional) Disables updatedb cron job to avoid disk thrashing. (default true)'
             virt_mode: '- (Optional) Controls the virtualization mode. (paravirt, fullvirt)'
+            volume_id: '- (Optional) The Volume ID to map to this device slot.'
             vpc: purpose.
             vpc_id: '- The ID of VPC which this interface is attached to.'
         importStatements: []
@@ -1200,6 +1216,27 @@ resources:
                   "image": "linode/ubuntu22.04",
                   "label": "boot",
                   "linode_id": "${linode_instance.my-instance.id}",
+                  "size": "${linode_instance.my-instance.specs.0.disk}"
+                }
+              references:
+                linode_id: linode_instance.my-instance.id
+                size: linode_instance.my-instance.specs.0.disk
+              dependencies:
+                linode_instance.my-instance: |-
+                    {
+                      "label": "my-instance",
+                      "region": "us-southeast",
+                      "type": "g6-standard-1"
+                    }
+            - name: boot
+              manifest: |-
+                {
+                  "authorized_keys": [
+                    "ssh-rsa AAAA...Gw== user@example.local"
+                  ],
+                  "image": "linode/ubuntu22.04",
+                  "label": "boot",
+                  "linode_id": "${linode_instance.my-instance.id}",
                   "root_pass": "myc00lpass!",
                   "size": "${linode_instance.my-instance.specs.0.disk}",
                   "stackscript_data": {
@@ -1218,15 +1255,15 @@ resources:
                       "type": "g6-standard-1"
                     }
         argumentDocs:
-            authorized_keys: '- (Optional) A list of public SSH keys that will be automatically appended to the root user’s ~/.ssh/authorized_keys file when deploying from an Image. (Requires image)'
-            authorized_users: '- (Optional) A list of usernames. If the usernames have associated SSH keys, the keys will be appended to the root user''s ~/.ssh/authorized_keys file. (Requires image)'
+            authorized_keys: '- (Optional) A list of public SSH keys that will be automatically appended to the root user''s ~/.ssh/authorized_keys file when deploying from an Image. When image is provided, at least one of root_pass, authorized_keys, or authorized_users must be specified. (Requires image)'
+            authorized_users: '- (Optional) A list of usernames. If the usernames have associated SSH keys, the keys will be appended to the root user''s ~/.ssh/authorized_keys file. When image is provided, at least one of root_pass, authorized_keys, or authorized_users must be specified. (Requires image)'
             created: '- When this disk was created.'
             disk_encryption: '- The disk encryption policy for this disk''s parent instance. (enabled, disabled)'
             filesystem: '- (Optional) The filesystem of this disk. (raw, swap, ext3, ext4, initrd)'
             image: '- (Optional) An Image ID to deploy the Linode Disk from.'
             label: '- (Required) The Disk''s label for display purposes only.'
             linode_id: '- (Required) The ID of the Linode to create this Disk under.'
-            root_pass: '- (Optional) The root user’s password on a newly-created Linode Disk when deploying from an Image. (Requires image)'
+            root_pass: '- (Optional) The root user''s password on a newly-created Linode Disk when deploying from an Image. When image is provided, at least one of root_pass, authorized_keys, or authorized_users must be specified. (Requires image)'
             size: '- (Required) The size of the Disk in MB. NOTE: Resizing a disk will trigger a Linode reboot.'
             stackscript_data: '- (Optional) An object containing responses to any User Defined Fields present in the StackScript being deployed to this Disk. Only accepted if stackscript_id is given. (Requires image)'
             stackscript_id: '- (Optional) A StackScript ID that will cause the referenced StackScript to be run during deployment of this Disk. (Requires image)'
@@ -1250,7 +1287,7 @@ resources:
               dependencies:
                 linode_instance.foo: |-
                     {
-                      "image": "linode/alpine3.19",
+                      "image": "linode/arch",
                       "label": "foobar-test",
                       "region": "us-east",
                       "type": "g6-nanode-1"
@@ -1366,6 +1403,194 @@ resources:
             addresses: '- (Required) The set of IPs to share with the Linode.'
             linode_id: '- (Required) The ID of the Linode to share the IPs to.'
         importStatements: []
+    linode_interface:
+        subCategory: ""
+        description: Manages a Linode interface configuration.
+        name: linode_interface
+        title: linode_interface
+        examples:
+            - name: public
+              manifest: |-
+                {
+                  "linode_id": "${linode_instance.my-instance.id}",
+                  "public": {
+                    "ipv4": {
+                      "addresses": [
+                        {
+                          "address": "auto",
+                          "primary": true
+                        }
+                      ]
+                    },
+                    "ipv6": {
+                      "ranges": [
+                        {
+                          "range": "/64"
+                        }
+                      ]
+                    }
+                  }
+                }
+              references:
+                linode_id: linode_instance.my-instance.id
+            - name: ipv6_only
+              manifest: |-
+                {
+                  "linode_id": "${linode_instance.my-instance.id}",
+                  "public": {
+                    "ipv4": {
+                      "addresses": []
+                    },
+                    "ipv6": {
+                      "ranges": [
+                        {
+                          "range": "/64"
+                        }
+                      ]
+                    }
+                  }
+                }
+              references:
+                linode_id: linode_instance.my-instance.id
+            - name: vpc
+              manifest: |-
+                {
+                  "linode_id": "${linode_instance.my-instance.id}",
+                  "vpc": {
+                    "ipv4": {
+                      "addresses": [
+                        {
+                          "address": "auto"
+                        }
+                      ],
+                      "ranges": [
+                        {
+                          "range": "/32"
+                        }
+                      ]
+                    },
+                    "subnet_id": 240213
+                  }
+                }
+              references:
+                linode_id: linode_instance.my-instance.id
+            - name: vpc
+              manifest: |-
+                {
+                  "linode_id": "${linode_instance.my-instance.id}",
+                  "vpc": {
+                    "ipv6": {
+                      "is_public": true,
+                      "ranges": [
+                        {
+                          "range": "auto"
+                        }
+                      ],
+                      "slaac": [
+                        {
+                          "range": "auto"
+                        }
+                      ]
+                    },
+                    "subnet_id": 12345
+                  }
+                }
+              references:
+                linode_id: linode_instance.my-instance.id
+            - name: vlan
+              manifest: |-
+                {
+                  "linode_id": "${linode_instance.web.id}",
+                  "vlan": {
+                    "ipam_address": "192.168.200.5/24",
+                    "vlan_label": "web-vlan"
+                  }
+                }
+              references:
+                linode_id: linode_instance.web.id
+            - name: public
+              manifest: |-
+                {
+                  "linode_id": "${linode_instance.my-instance.id}",
+                  "public": {
+                    "ipv4": {
+                      "addresses": [
+                        {
+                          "address": "auto",
+                          "primary": true
+                        }
+                      ]
+                    },
+                    "ipv6": {
+                      "ranges": [
+                        {
+                          "range": "/64"
+                        }
+                      ]
+                    }
+                  }
+                }
+              references:
+                linode_id: linode_instance.my-instance.id
+              dependencies:
+                linode_instance.my-instance: |-
+                    {
+                      "interface_generation": "linode",
+                      "label": "my-instance",
+                      "region": "us-mia",
+                      "type": "g6-standard-1"
+                    }
+                linode_instance_config.my-config: |-
+                    {
+                      "booted": true,
+                      "depends_on": [
+                        "${linode_interface.public}"
+                      ],
+                      "device": [
+                        {
+                          "device_name": "sda",
+                          "disk_id": "${linode_instance_disk.boot.id}"
+                        }
+                      ],
+                      "label": "my-config",
+                      "linode_id": "${linode_instance.my-instance.id}"
+                    }
+                linode_instance_disk.boot: |-
+                    {
+                      "image": "linode/debian12",
+                      "label": "boot",
+                      "linode_id": "${linode_instance.my-instance.id}",
+                      "root_pass": "this-is-NOT-a-safe-password",
+                      "size": "${linode_instance.my-instance.specs.0.disk}"
+                    }
+        argumentDocs:
+            address: '- (Optional) The IPv4 address. Defaults to "auto" for automatic assignment.'
+            addresses: '- (Optional) IPv4 addresses configured for this Linode interface. Each object in this list supports:'
+            assigned_addresses: '- (Computed) The IPv4 addresses exclusively assigned to this Linode interface. Each object in this set supports:'
+            assigned_ranges: '- (Computed) The IPv6 ranges exclusively assigned to this Linode interface. Each object in this set supports:'
+            assigned_slaac: '- Assigned IPv6 SLAAC address ranges to use in the VPC subnet, calculated from slaac input.'
+            default_route: '- (Optional) Indicates if the interface serves as the default route when multiple interfaces are eligible for this role.'
+            firewall_id: '- (Optional) The ID of an enabled firewall to secure a VPC or public interface. Not allowed for VLAN interfaces.'
+            id: '- The unique ID for this interface.'
+            ipam_address: '- (Optional) The VLAN interface''s private IPv4 address in CIDR notation.'
+            ipv4: '- (Optional) If set to true, the interface is used for the IPv4 default route.'
+            ipv6: '- (Optional) If set to true, the interface is used for the IPv6 default route.'
+            is_public: '- (Optional) Indicates whether the IPv6 configuration profile interface is public. (Default false)'
+            linode_id: '- (Required) The ID of the Linode to assign this interface to.'
+            nat_1_1_address: '- (Optional) The 1:1 NAT IPv4 address used to associate a public IPv4 address with the interface''s VPC subnet IPv4 address.'
+            prefix: '- The subnet prefix length.'
+            primary: '- (Optional) Whether this address is the primary address for the interface.'
+            public: '- (Optional) Nested attributes object for a Linode public interface. Exactly one of public, vlan, or vpc must be specified.'
+            range: '- (Required) The IPv6 range.'
+            ranges: '- (Optional) Configured IPv6 range in CIDR notation (2600:0db8::1/64) or prefix-only (/64). Each object in this list supports:'
+            route_target: '- The public IPv6 address that the range is routed to.'
+            shared: '- (Computed) The IPv4 addresses assigned to this Linode interface that are also shared with another Linode. Each object in this set supports:'
+            slaac: '- (Optional) Defines IPv6 SLAAC address ranges. An address is automatically generated from the assigned /64 prefix using the Linode’s MAC address, just like on public IPv6 interfaces. Router advertisements (RA) are sent to the Linode, so standard SLAAC configuration works without any changes.'
+            subnet_id: '- (Required) The VPC subnet identifier for this interface.'
+            vlan: '- (Optional) Nested attributes object for a Linode VLAN interface. Exactly one of public, vlan, or vpc must be specified.'
+            vlan_label: '- (Required) The VLAN''s unique label. Must be between 1 and 64 characters.'
+            vpc: '- (Optional) Nested attributes object for a Linode VPC interface. Exactly one of public, vlan, or vpc must be specified.'
+        importStatements: []
     linode_ipv6_range:
         subCategory: ""
         description: Manages a Linode IPv6 range.
@@ -1383,7 +1608,7 @@ resources:
               dependencies:
                 linode_instance.foobar: |-
                     {
-                      "image": "linode/alpine3.19",
+                      "image": "linode/arch",
                       "label": "my-linode",
                       "region": "us-southeast",
                       "type": "g6-nanode-1"
@@ -1418,6 +1643,26 @@ resources:
                   "tags": [
                     "prod"
                   ]
+                }
+            - name: test
+              manifest: |-
+                {
+                  "k8s_version": "v1.31.8+lke5",
+                  "label": "lke-e-cluster",
+                  "pool": [
+                    {
+                      "count": 3,
+                      "tags": [
+                        "test"
+                      ],
+                      "type": "g7-premium-2"
+                    }
+                  ],
+                  "region": "us-lax",
+                  "tags": [
+                    "test"
+                  ],
+                  "tier": "enterprise"
                 }
             - name: my-cluster
               manifest: |-
@@ -1484,6 +1729,46 @@ resources:
                   "pool": [
                     {
                       "count": 2,
+                      "label": "db-pool",
+                      "type": "g6-standard-2"
+                    },
+                    {
+                      "count": 3,
+                      "label": "app-pool",
+                      "type": "g6-standard-1"
+                    }
+                  ],
+                  "region": "us-central",
+                  "tags": [
+                    "prod"
+                  ]
+                }
+            - name: my-cluster
+              manifest: |-
+                {
+                  "k8s_version": "1.32",
+                  "label": "my-cluster",
+                  "pool": [
+                    {
+                      "count": 2,
+                      "firewall_id": 12345,
+                      "label": "db-pool",
+                      "type": "g6-standard-2"
+                    }
+                  ],
+                  "region": "us-central",
+                  "tags": [
+                    "prod"
+                  ]
+                }
+            - name: my-cluster
+              manifest: |-
+                {
+                  "k8s_version": "1.32",
+                  "label": "my-cluster",
+                  "pool": [
+                    {
+                      "count": 2,
                       "labels": {
                         "environment": "production",
                         "role": "database"
@@ -1496,6 +1781,28 @@ resources:
                         "environment": "production",
                         "role": "application"
                       },
+                      "type": "g6-standard-1"
+                    }
+                  ],
+                  "region": "us-central",
+                  "tags": [
+                    "prod"
+                  ]
+                }
+            - name: my-cluster
+              manifest: |-
+                {
+                  "k8s_version": "1.32",
+                  "label": "my-cluster",
+                  "pool": [
+                    {
+                      "count": 2,
+                      "disk_encryption": "enabled",
+                      "type": "g6-standard-2"
+                    },
+                    {
+                      "count": 1,
+                      "disk_encryption": "disabled",
                       "type": "g6-standard-1"
                     }
                   ],
@@ -1562,9 +1869,9 @@ resources:
             apl_enabled: '- Enables the App Platform Layer'
             autoscaler.max: '- (Required) The maximum number of nodes to autoscale to.'
             autoscaler.min: '- (Required) The minimum number of nodes to autoscale to.'
+            control_plane.audit_logs_enabled: '- (Optional) Enables audit logs on the cluster''s control plane.'
             control_plane.high_availability: '- (Optional) Defines whether High Availability is enabled for the cluster Control Plane. This is an irreversible change.'
             dashboard_url: '- The Kubernetes Dashboard access URL for this cluster. LKE Enterprise does not have a dashboard URL.'
-            disk_encryption: '- The disk encryption policy for nodes in this pool.'
             effect: '- (Required) The Kubernetes taint effect. Accepted values are NoSchedule, PreferNoSchedule, and NoExecute. For the descriptions of these values, see Kubernetes Taints and Tolerations.'
             external_pool_tags: '- (Optional) A set of node pool tags to ignore when planning and applying this cluster. This prevents externally managed node pools from being deleted or unintentionally updated on subsequent applies. See Externally Managed Node Pools for more details.'
             id: '- The ID of the cluster.'
@@ -1575,15 +1882,24 @@ resources:
             label: '- (Required) This Kubernetes cluster''s unique label.'
             pool: '- Additional nested attributes:'
             pool.count: '- (Required; Optional with autoscaler) The number of nodes in the Node Pool. If undefined with an autoscaler the initial node count will equal the autoscaler minimum.'
+            pool.disk_encryption: '- (Optional) The disk encryption policy for nodes in this pool. Must be enabled or disabled. If omitted, the account default encryption policy is applied. Changing this value will cause the pool to be replaced (deleted and recreated).'
+            pool.firewall_id: '- (Optional) The ID of the firewall to associate with this node pool. If not provided, default firewall will be associated.'
+            pool.k8s_version: '- (Optional) The k8s version of the nodes in this Node Pool. For LKE enterprise only and may not currently available to all users even under v4beta.'
+            pool.label: '- (Optional) A label for the Node Pool. If not provided, it defaults to empty string.'
             pool.labels: '- (Optional) A map of key/value pairs to apply to all nodes in the pool. Labels are used to identify and organize Kubernetes resources within your cluster.'
             pool.tags: '- (Optional) A set of tags applied to this node pool. Tags can be used to flag node pools as externally managed. See Externally Managed Node Pools for more details.'
             pool.taint: '- (Optional) Kubernetes taints to add to node pool nodes. Taints help control how pods are scheduled onto nodes, specifically allowing them to repel certain pods. See Add Labels and Taints to your LKE Node Pools.'
             pool.type: '- (Required) A Linode Type for all of the nodes in the Node Pool. See all node types here.'
+            pool.update_strategy: '- (Optional) The strategy for updating the Node Pool k8s version. For LKE enterprise only and may not currently available to all users even under v4beta.'
             region: '- (Required) This Kubernetes cluster''s location.'
+            stack_type: '- (Optional) The networking stack type of the Kubernetes cluster.'
             status: '- The status of the cluster.'
+            subnet_id: '- (Optional) The ID of the VPC subnet to use for the Kubernetes cluster. This subnet must be dual stack (IPv4 and IPv6 should both be enabled). NOTE: This field may not be available for all users and is only accepted and populated when api_version is set to'
             tags: '- (Optional) An array of tags applied to the Kubernetes cluster. Tags are case-insensitive and are for organizational purposes only.'
-            tier: '- (Optional) The desired Kubernetes tier. (Note: v4beta only and may not currently be available to all users.)'
+            tier: '- (Optional) The desired Kubernetes tier. NOTE: This field may not be available to all users and is only accepted and populated when api_version is set to'
+            v4beta: .
             value: '- (Required) The Kubernetes taint value.'
+            vpc_id: '- (Optional) The ID of the VPC to use for the Kubernetes cluster.'
         importStatements: []
     linode_lke_node_pool:
         subCategory: ""
@@ -1595,6 +1911,22 @@ resources:
               manifest: |-
                 {
                   "cluster_id": 150003,
+                  "node_count": 3,
+                  "type": "g6-standard-2"
+                }
+            - name: my-pool
+              manifest: |-
+                {
+                  "cluster_id": 150003,
+                  "label": "app-pool",
+                  "node_count": 3,
+                  "type": "g6-standard-2"
+                }
+            - name: my-pool
+              manifest: |-
+                {
+                  "cluster_id": 150003,
+                  "firewall_id": 12345,
                   "node_count": 3,
                   "type": "g6-standard-2"
                 }
@@ -1645,10 +1977,12 @@ resources:
             autoscaler.max: '- (Required) The maximum number of nodes to autoscale to.'
             autoscaler.min: '- (Required) The minimum number of nodes to autoscale to.'
             cluster_id: '- ID of the LKE Cluster where to create the current Node Pool.'
-            disk_encryption: '- The disk encryption policy for nodes in this pool.'
+            disk_encryption: '- (Optional) The disk encryption policy for nodes in this pool.'
+            firewall_id: '- (Optional) The ID of the firewall to associate with this node pool. If not provided, default firewall will be associated.'
             id: '- The ID of the Node Pool within LKE Cluster.'
             instance_id: '- The ID of the underlying Linode instance.'
             k8s_version: '- (Optional) The k8s version of the nodes in this node pool. For LKE enterprise only and may not currently available to all users even under v4beta.'
+            label: '- (Optional) A label for the Node Pool. If not provided, it defaults to empty string.'
             labels: '- (Optional) A map attribute containing key-value pairs to be added as labels to nodes in the node pool. Labels help classify your nodes and to easily select subsets of objects. To learn more, review Add Labels and Taints to your LKE Node Pools.'
             node_count: '- (Required; Optional with autoscaler) The number of nodes in the Node Pool. If undefined with an autoscaler the initial node count will equal the autoscaler minimum.'
             status: '- The status of the node. (ready, not_ready)'
@@ -1658,6 +1992,135 @@ resources:
             taint.value: '- (Required) The Kubernetes taint value.'
             type: '- (Required) A Linode Type for all nodes in the Node Pool. See all node types here.'
             update_strategy: '- (Optional) The strategy for updating the node pool k8s version. For LKE enterprise only and may not currently available to all users even under v4beta.'
+        importStatements: []
+    linode_lock:
+        subCategory: ""
+        description: Manages a Linode Lock to prevent accidental deletion of resources.
+        name: linode_lock
+        title: linode_lock
+        examples:
+            - name: my-lock
+              manifest: |-
+                {
+                  "entity_id": "${linode_instance.my-inst.id}",
+                  "entity_type": "linode",
+                  "lock_type": "cannot_delete"
+                }
+              references:
+                entity_id: linode_instance.my-inst.id
+              dependencies:
+                linode_instance.my-inst: |-
+                    {
+                      "label": "my-inst",
+                      "region": "us-east",
+                      "type": "g6-nanode-1"
+                    }
+            - name: my-lock
+              manifest: |-
+                {
+                  "entity_id": "${linode_instance.my-inst.id}",
+                  "entity_type": "linode",
+                  "lock_type": "cannot_delete_with_subresources"
+                }
+              references:
+                entity_id: linode_instance.my-inst.id
+              dependencies:
+                linode_instance.my-inst: |-
+                    {
+                      "label": "my-inst",
+                      "region": "us-east",
+                      "type": "g6-nanode-1"
+                    }
+        argumentDocs:
+            cannot_delete: '- Prevents the resource from being deleted, rebuilt, or transferred to another account.'
+            cannot_delete_with_subresources: '- Prevents the resource from being deleted, rebuilt, or transferred, and also prevents deletion of subresources (disks, configs, interfaces, and IP addresses).'
+            entity_id: '- (Required) The ID of the entity to lock.'
+            entity_label: '- The label of the locked entity.'
+            entity_type: '- (Required) The type of the entity to lock. Supported values are linode, nodebalancer, volume, lkecluster, and lkenodepool. Note: Linodes that are part of an LKE cluster cannot be locked.'
+            entity_url: '- The URL of the locked entity.'
+            id: '- The unique ID of the Lock.'
+            lock_type: '- (Required) The type of lock to apply. Only one lock type can exist per resource at a time. Valid values are:'
+        importStatements: []
+    linode_monitor_alert_definition:
+        subCategory: ""
+        description: Manages a Monitor Alert Definition.
+        name: linode_monitor_alert_definition
+        title: linode_monitor_alert_definition
+        examples:
+            - name: test
+              manifest: |-
+                {
+                  "channel_ids": [
+                    10000
+                  ],
+                  "description": "An alert definition for ansible test",
+                  "label": "test-alert-definition",
+                  "rule_criteria": {
+                    "rules": [
+                      {
+                        "aggregate_function": "avg",
+                        "dimension_filters": [
+                          {
+                            "dimension_label": "node_type",
+                            "operator": "eq",
+                            "value": "primary"
+                          }
+                        ],
+                        "metric": "memory_usage",
+                        "operator": "gt",
+                        "threshold": 90
+                      }
+                    ]
+                  },
+                  "service_type": "dbaas",
+                  "severity": 1,
+                  "trigger_conditions": {
+                    "criteria_condition": "ALL",
+                    "evaluation_period_seconds": 300,
+                    "polling_interval_seconds": 300,
+                    "trigger_occurrences": "1"
+                  },
+                  "wait_for": true
+                }
+        argumentDocs:
+            alert_channels.id: '- The unique identifier assigned to the alert channel.'
+            alert_channels.label: '- The label of the alert channel.'
+            alert_channels.type: '- The type of alert channel.'
+            alert_channels.url: '- The URL of the alert channel.'
+            channel_ids: '- (Required) A list of channel IDs to associate with the alert definition.'
+            class: '- "The plan type for the Managed Database cluster, either shared or dedicated. This only applies to a system alert for a service_type of dbaas (Managed Databases). For user alerts for dbaas, this is returned as null.",'
+            created: '- The date and time the alert definition was created.'
+            created_by: '- For a user alert definition, this is the user on your account that created it. For a system alert definition, this is returned as system.'
+            description: '- (Optional) A description for the alert definition.'
+            dimension_filters.dimension_label: '- (Optional) The label of the dimension to filter on.'
+            dimension_filters.label: '- The name of the dimension filter. Used for display purposes.'
+            dimension_filters.operator: '- (Optional) The operator to apply to the dimension. Allowed values: eq, neq, startswith, endswith.'
+            dimension_filters.value: '- (Optional) The value to compare the dimension_label against.'
+            entities.count: '- The number of entities associated with the alert definition.'
+            entities.has_more_resources: '- Whether there are additional entities associated with the alert.'
+            entities.url: '- The URL to list entities associated with the alert definition.'
+            entity_ids: '- (Optional) A list of entity IDs to associate with the alert definition.'
+            id: '- The unique identifier assigned to the alert definition.'
+            label: '- (Required) The label for the alert definition.'
+            regions: '- (Optional) The regions the alert definition applies to. Only used for region-scoped alerts.'
+            rules.aggregate_function: '- (Optional) The aggregate function to apply to the metric data.'
+            rules.label: '- The name of the individual rule. This is used for display purposes in Akamai Cloud Manager.'
+            rules.metric: '- (Optional) The metric to query.'
+            rules.operator: '- (Optional) The operator to apply to the metric. Allowed values: eq, gt, lt, gte, lte.'
+            rules.threshold: '- (Optional) The predefined value or condition that triggers an alert when met or exceeded.'
+            rules.unit: '- The unit of the metric. This can be values like percent for percentage or GB for gigabyte.'
+            scope: '- (Optional) The scope of the alert definition. Allowed values: account, entity, region. Defaults to entity.'
+            service_type: '- (Required) The service type (e.g., dbaas).'
+            severity: '- (Required) The severity level of the alert definition.'
+            status: '- (Optional) The status of the alert definition.'
+            trigger_conditions.criteria_condition: '- (Optional) The logical operation applied. Currently only ''ALL'' allowed.'
+            trigger_conditions.evaluation_period_seconds: '- (Optional) Time period over which data is collected before evaluating the threshold.'
+            trigger_conditions.polling_interval_seconds: '- (Optional) Frequency at which the metric data is polled.'
+            trigger_conditions.trigger_occurrences: '- (Optional) Number of times the condition must be met before triggering an alert.'
+            type: '- The type of alert. This can be either user for an alert specific to the current user, or system for one that applies to all users on your account.'
+            updated: '- The date and time the alert definition was last updated.'
+            updated_by: '- For a user alert definition, this is the user on your account that last updated it. For a system alert definition, this is returned as system. If it hasn''t been updated, this value is the same as created_by.'
+            wait_for: '- (Optional) Whether to wait for the alert definition to be ready before completing the resource creation.'
         importStatements: []
     linode_networking_ip:
         subCategory: ""
@@ -1676,7 +2139,7 @@ resources:
             address: '- The IP address.'
             gateway: '- The default gateway for this address.'
             id: '- The unique identifier of this IP address.'
-            linode_id: '- (Optional) The ID of the Linode to which the IP address will be assigned. Updating this field on an ephemeral IP will trigger a recreation. Conflicts with region.'
+            linode_id: '- (Optional) The ID of the Linode to allocate an IPv4 address for. Required when reserved is false or not set. Updating this field on an ephemeral IP will trigger a recreation. Conflicts with region.'
             prefix: '- The number of bits set in the subnet mask.'
             public: '- (Optional) Whether the IP address is public. Defaults to true.'
             rdns: '- The reverse DNS assigned to this address. For public IPv4 addresses, this will be set to a default value provided by Linode if not explicitly set.'
@@ -1733,8 +2196,20 @@ resources:
                     "foobar"
                   ]
                 }
+            - name: foobar
+              manifest: |-
+                {
+                  "label": "mynodebalancer",
+                  "region": "us-mia",
+                  "vpcs": [
+                    {
+                      "subnet_id": "${linode_vpc_subnet.test.id}"
+                    }
+                  ]
+                }
         argumentDocs:
             action: '- Controls whether traffic is accepted or dropped by this rule. Overrides the Firewall’s inbound_policy if this is an inbound rule, or the outbound_policy if this is an outbound rule.'
+            api_version: provider argument must be set to v4beta.
             client_conn_throttle: '- (Optional) Throttle connections per second (0-20). Set to 0 (default) to disable throttling.'
             client_udp_sess_throttle: '- Throttle UDP sessions per second (0-20). Set to 0 (default) to disable throttling.'
             created: '- When this NodeBalancer was created'
@@ -1743,7 +2218,10 @@ resources:
             in: '- The total transfer, in MB, used by this NodeBalancer for the current month'
             inbound_policy: '- The default behavior for inbound traffic. (ACCEPT, DROP)'
             ipv4: '- The Public IPv4 Address of this NodeBalancer'
+            ipv4_range: '- (Optional) A CIDR range for the VPC''s IPv4 addresses. The NodeBalancer sources IP addresses from this range when routing traffic to the backend VPC nodes.'
+            ipv4_range_auto_assign: '- (Optional, Write-Only) Enables the use of a larger ipv4_range subnet for multiple NodeBalancers within the same VPC by allocating smaller /30 subnets for each NodeBalancer''s backends.'
             ipv6: '- The Public IPv6 Address of this NodeBalancer'
+            ipv6_range: '- (Optional) A CIDR range for the VPC''s IPv6 addresses. The NodeBalancer sources IP addresses from this range when routing traffic to the backend VPC nodes.'
             label: '- (Optional) The label of the Linode NodeBalancer'
             out: '- The total inbound transfer, in MB, used for this NodeBalancer for the current month'
             outbound_policy: '- The default behavior for outbound traffic. (ACCEPT, DROP)'
@@ -1751,6 +2229,7 @@ resources:
             protocol: '- The network protocol this rule controls. (TCP, UDP, ICMP)'
             region: '- (Required) The region where this NodeBalancer will be deployed.  Examples are "us-east", "us-west", "ap-south", etc. See all regions here.  Changing .'
             status: '- The status of the firewall. (enabled, disabled, deleted)'
+            subnet_id: '- (Required) The ID of a subnet to assign to this NodeBalancer.'
             tags: '- (Optional) A list of tags applied to this object. Tags are case-insensitive and are for organizational purposes only.'
             total: '- The total outbound transfer, in MB, used for this NodeBalancer for the current month'
             updated: '- When this NodeBalancer was last updated.'
@@ -1872,6 +2351,8 @@ resources:
             mode: '- (Optional) The mode this NodeBalancer should use when sending traffic to this backend. If set to accept this backend is accepting traffic. If set to reject this backend will not receive traffic. If set to drain this backend will not receive new traffic, but connections already pinned to it will continue to be routed to it. (accept, reject, drain, backup)'
             nodebalancer_id: '- (Required) The ID of the NodeBalancer to access.'
             status: '- The current status of this node, based on the configured checks of its NodeBalancer Config. (unknown, UP, DOWN).'
+            subnet_id: '- (Optional) The ID of the related VPC subnet. This is only set for VPC nodes. NOTE: VPC-attached NodeBalancers may not currently be available to all users and may require the api_version provider argument must be set to v4beta.'
+            vpc_config_id: '- The ID of the related NodeBalancer-VPC configuration. This is only set for VPC nodes. NOTE: VPC-attached NodeBalancers may not currently be available to all users and may require the api_version provider argument must be set to v4beta.'
             weight: '- (Optional) Used when picking a backend to serve a request and is not pinned to a single backend yet. Nodes with a higher weight will receive more traffic. (1-255).'
         importStatements: []
     linode_object_storage_bucket:
@@ -1940,7 +2421,7 @@ resources:
             cluster: |-
                 - (Deprecated) The cluster of the Linode Object Storage Bucket. This is deprecated in favor of region attribute.
                 For example, us-mia-1 cluster can be translated into us-mia region. Exactly one of region and cluster is required for creating a bucket.
-            cors_enabled: '- (Optional) If true, the bucket will have CORS enabled for all origins.'
+            cors_enabled: '- (Optional) If true, the bucket will have CORS enabled for all origins. Not supported by E2/E3 endpoints.'
             date: '- (Optional) Specifies the date after which you want the corresponding action to take effect.'
             days: '- (Optional) Specifies the number of days after object creation when the specific rule action takes effect.'
             enabled: '- (Optional) Specifies whether the lifecycle rule is active.'
@@ -2139,6 +2620,66 @@ resources:
             linode_id: '- (Required) The unique ID of the Linode to assign.'
             placement_group_id: '- (Required) The unique ID of the target Placement Group.'
         importStatements: []
+    linode_producer_image_share_group:
+        subCategory: ""
+        description: Manages an Image Share Group.
+        name: linode_producer_image_share_group
+        title: linode_producer_image_share_group
+        examples:
+            - name: test-empty
+              manifest: |-
+                {
+                  "description": "My description.",
+                  "label": "my-image-share-group"
+                }
+            - name: test-images
+              manifest: |-
+                {
+                  "description": "My description.",
+                  "images": [
+                    {
+                      "description": "My image description.",
+                      "id": "private/12345",
+                      "label": "my-image"
+                    }
+                  ],
+                  "label": "my-image-share-group"
+                }
+        argumentDocs:
+            created: '- The date and time the Image Share Group was created.'
+            description: '- (Optional) The description of the Image Share Group'
+            expiry: '- The date and time the Image Share Group will expire.'
+            id: '- The ID of the Image Share Group.'
+            images_count: '- The number of images in the Image Share Group.'
+            is_suspended: '- Whether the Image Share Group is suspended.'
+            label: '- (Required) The label of the Image Share Group.'
+            members_count: '- The number of members in the Image Share Group.'
+            updated: '- The date and time the Image Share Group was last updated.'
+            uuid: '- The UUID of the Image Share Group.'
+        importStatements: []
+    linode_producer_image_share_group_member:
+        subCategory: ""
+        description: Manages a member of an Image Share Group.
+        name: linode_producer_image_share_group_member
+        title: linode_producer_image_share_group_member
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "label": "example-member",
+                  "sharegroup_id": 12345,
+                  "token": "abcdefghijklmnopqrstuvwxyz0123456789"
+                }
+        argumentDocs:
+            created: '- When the member was created.'
+            expiry: '- When the member will expire.'
+            label: '- (Required) A label for the member.'
+            sharegroup_id: '- (Required) The ID of the Image Share Group to which the member will be added.'
+            status: '- The status of the member.'
+            token: '- (Required) The token of the prospective member.'
+            token_uuid: '- The UUID of member''s token.'
+            updated: '- When the member was last updated.'
+        importStatements: []
     linode_rdns:
         subCategory: ""
         description: Manages the RDNS / PTR record for the IP Address associated with a Linode Instance.
@@ -2156,7 +2697,7 @@ resources:
               dependencies:
                 linode_instance.foo: |-
                     {
-                      "image": "linode/alpine3.19",
+                      "image": "linode/arch",
                       "region": "ca-east",
                       "type": "g6-dedicated-2"
                     }
@@ -2336,7 +2877,6 @@ resources:
             add_linodes: '- (optional) If true, this User may create Linodes.'
             add_longview: '- (optional) If true, this User may create Longview clients and view the current plan.'
             add_nodebalancers: '- (optional) If true, this User may add NodeBalancers.'
-            add_placement_groups: '- (optional) If true, this User may add Placement Groups.'
             add_stackscripts: '- (optional) If true, this User may add StackScripts.'
             add_vpcs: '- (optional) If true, this User may add Virtual Private Clouds (VPCs).'
             cancel_account: '- (optional) If true, this User may cancel the entire Account.'
@@ -2350,7 +2890,6 @@ resources:
             longview_subscription: '- (optional) If true, this User may manage the Account’s Longview subscription.'
             nodebalancer_grant: '- (optional) The NodeBalancers the user has permissions access to.'
             permissions: '- (required) The level of access this User has to this entity. (read_only, read_write)'
-            placement_group_grant: '- (optional) The Placement Groups the user has permissions access to.'
             restricted: '- (optional) If true, this user will only have explicit permissions granted.'
             ssh_keys: '- A list of the User''s SSH keys.'
             stackscript_grant: '- (optional) The StackScripts the user has permissions access to.'
@@ -2395,6 +2934,7 @@ resources:
         argumentDocs:
             encryption: '- (Optional) Whether Block Storage Disk Encryption is enabled or disabled on this Volume.'
             filesystem_path: '- The full filesystem path for the Volume based on the Volume''s label. The path is "/dev/disk/by-id/scsi-0Linode_Volume_" + the Volume label'
+            io_ready: '- Indicates whether the volume is successfully attached to a Linode and ready for read and write operations.'
             label: '- (Required) The label of the Linode Volume'
             linode_id: '- (Optional) The ID of a Linode Instance where the Volume should be attached.'
             region: '- (Required) The region where this volume will be deployed.  Examples are "us-east", "us-west", "ap-south", etc. See all regions here. This field is optional for cloned volumes. Changing .'
@@ -2419,11 +2959,25 @@ resources:
                   "label": "test-vpc",
                   "region": "us-iad"
                 }
+            - name: test
+              manifest: |-
+                {
+                  "ipv6": [
+                    {
+                      "range": "/52"
+                    }
+                  ],
+                  "label": "test-vpc",
+                  "region": "us-iad"
+                }
         argumentDocs:
+            allocated_range: '- (Read-Only) The value of range computed by the API. This is necessary when needing to access the range for an implicit allocation.'
+            allocation_class: '- (Optional) Indicates the labeled IPv6 Inventory that the VPC Prefix should be allocated from.'
             created: '- The date and time when the VPC was created.'
             description: '- (Optional) The user-defined description of this VPC.'
             id: '- The ID of the VPC.'
             label: '- (Required) The label of the VPC. This field can only contain ASCII letters, digits and dashes.'
+            range: '- (Optional) An existing IPv6 prefix owned by the current account or a forward slash (/) followed by a valid prefix length. If unspecified, a range with the default prefix will be allocated for this VPC.'
             region: '- (Required) The region of the VPC.'
             updated: '- The date and time when the VPC was last updated.'
         importStatements: []
@@ -2440,12 +2994,46 @@ resources:
                   "label": "test-subnet",
                   "vpc_id": 123
                 }
+            - name: test
+              manifest: |-
+                {
+                  "ipv4": "10.0.0.0/24",
+                  "ipv6": [
+                    {
+                      "range": "auto"
+                    }
+                  ],
+                  "label": "test-subnet",
+                  "vpc_id": "${linode_vpc.test.id}"
+                }
+              references:
+                vpc_id: linode_vpc.test.id
+              dependencies:
+                linode_vpc.test: |-
+                    {
+                      "ipv6": [
+                        {
+                          "range": "/52"
+                        }
+                      ],
+                      "label": "test-vpc",
+                      "region": "us-mia"
+                    }
         argumentDocs:
+            active: '- Whether the Interface is actively in use.'
+            allocated_range: '- (Read-Only) The value of range computed by the API. This is necessary when needing to access the range for an implicit allocation.'
+            config_id: '- ID of Linode Config that the interface is associated with. null for a Linode Interface.'
             created: '- The date and time when the VPC was created.'
+            databases: '- A list of Managed databases assigned to the VPC Subnet.'
             id: '- The ID of the VPC Subnet.'
+            interfaces: '- A list of networking interfaces objects.'
             ipv4: '- (Required) The IPv4 range of this subnet in CIDR format.'
+            ipv4_range: '- IPv4 range assigned to the database.'
+            ipv6_ranges: '- A list of IPv6 ranges assigned to the database.'
             label: '- (Required) The label of the VPC. Only contains ASCII letters, digits and dashes.'
-            linodes: '- A list of Linode IDs that added to this subnet.'
+            linodes: '- A list of Linodes added to this subnet.'
+            nodebalancers: '- A list of NodeBalancers assigned to the VPC Subnet.'
+            range: '- (Optional) An existing IPv6 prefix owned by the current account or a forward slash (/) followed by a valid prefix length. If auto, a range with the default prefix will be allocated for this VPC.'
             updated: '- The date and time when the VPC was last updated.'
-            vpc_id: '- (Required) The id of the parent VPC for this VPC Subnet.'
+            vpc_id: '- (Required) The id of the parent VPC for this VPC subnet.'
         importStatements: []

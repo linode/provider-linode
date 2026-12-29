@@ -50,6 +50,11 @@ type FirewallInitParameters struct {
 	// The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property for an individual Firewall Rule.
 	InboundPolicy *string `json:"inboundPolicy,omitempty" tf:"inbound_policy,omitempty"`
 
+	// A list of IDs of Linode Interfaces this Firewall should govern network traffic for.
+	// The IDs of Linode interfaces to apply this firewall to.
+	// +listType=set
+	Interfaces []*float64 `json:"interfaces,omitempty" tf:"interfaces,omitempty"`
+
 	// This Firewall's unique label.
 	// The label for the Firewall. For display purposes only. If no label is provided, a default will be assigned.
 	Label *string `json:"label,omitempty" tf:"label,omitempty"`
@@ -108,6 +113,11 @@ type FirewallObservation struct {
 	// The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property for an individual Firewall Rule.
 	InboundPolicy *string `json:"inboundPolicy,omitempty" tf:"inbound_policy,omitempty"`
 
+	// A list of IDs of Linode Interfaces this Firewall should govern network traffic for.
+	// The IDs of Linode interfaces to apply this firewall to.
+	// +listType=set
+	Interfaces []*float64 `json:"interfaces,omitempty" tf:"interfaces,omitempty"`
+
 	// This Firewall's unique label.
 	// The label for the Firewall. For display purposes only. If no label is provided, a default will be assigned.
 	Label *string `json:"label,omitempty" tf:"label,omitempty"`
@@ -157,6 +167,12 @@ type FirewallParameters struct {
 	// The default behavior for inbound traffic. This setting can be overridden by updating the inbound.action property for an individual Firewall Rule.
 	// +kubebuilder:validation:Optional
 	InboundPolicy *string `json:"inboundPolicy,omitempty" tf:"inbound_policy,omitempty"`
+
+	// A list of IDs of Linode Interfaces this Firewall should govern network traffic for.
+	// The IDs of Linode interfaces to apply this firewall to.
+	// +kubebuilder:validation:Optional
+	// +listType=set
+	Interfaces []*float64 `json:"interfaces,omitempty" tf:"interfaces,omitempty"`
 
 	// This Firewall's unique label.
 	// The label for the Firewall. For display purposes only. If no label is provided, a default will be assigned.

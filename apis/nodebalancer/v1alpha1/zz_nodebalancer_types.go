@@ -106,6 +106,8 @@ type NodebalancerInitParameters struct {
 	// An array of tags applied to this object. Tags are for organizational purposes only.
 	// +listType=set
 	Tags []*string `json:"tags,omitempty" tf:"tags,omitempty"`
+
+	Vpcs []VpcsInitParameters `json:"vpcs,omitempty" tf:"vpcs,omitempty"`
 }
 
 type NodebalancerObservation struct {
@@ -163,6 +165,8 @@ type NodebalancerObservation struct {
 	// When this NodeBalancer was last updated.
 	// When this NodeBalancer was last updated.
 	Updated *string `json:"updated,omitempty" tf:"updated,omitempty"`
+
+	Vpcs []VpcsObservation `json:"vpcs,omitempty" tf:"vpcs,omitempty"`
 }
 
 type NodebalancerParameters struct {
@@ -197,6 +201,9 @@ type NodebalancerParameters struct {
 	// +kubebuilder:validation:Optional
 	// +listType=set
 	Tags []*string `json:"tags,omitempty" tf:"tags,omitempty"`
+
+	// +kubebuilder:validation:Optional
+	Vpcs []VpcsParameters `json:"vpcs,omitempty" tf:"vpcs,omitempty"`
 }
 
 type OutboundInitParameters struct {
@@ -244,6 +251,55 @@ type TransferObservation struct {
 }
 
 type TransferParameters struct {
+}
+
+type VpcsInitParameters struct {
+
+	// A CIDR range for the VPC's IPv4 addresses. The NodeBalancer sources IP addresses from this range when routing traffic to the backend VPC nodes.
+	IPv4Range *string `json:"ipv4Range,omitempty" tf:"ipv4_range,omitempty"`
+
+	// Enables the use of a larger ipv4_range subnet for multiple NodeBalancers within the same VPC by allocating smaller /30 subnets for each NodeBalancer's backends.
+	IPv4RangeAutoAssign *bool `json:"ipv4RangeAutoAssign,omitempty" tf:"ipv4_range_auto_assign,omitempty"`
+
+	// A CIDR range for the VPC's IPv6 addresses. The NodeBalancer sources IP addresses from this range when routing traffic to the backend VPC nodes.
+	IPv6Range *string `json:"ipv6Range,omitempty" tf:"ipv6_range,omitempty"`
+
+	// The ID of a subnet to assign to this NodeBalancer.
+	SubnetID *float64 `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+}
+
+type VpcsObservation struct {
+
+	// A CIDR range for the VPC's IPv4 addresses. The NodeBalancer sources IP addresses from this range when routing traffic to the backend VPC nodes.
+	IPv4Range *string `json:"ipv4Range,omitempty" tf:"ipv4_range,omitempty"`
+
+	// Enables the use of a larger ipv4_range subnet for multiple NodeBalancers within the same VPC by allocating smaller /30 subnets for each NodeBalancer's backends.
+	IPv4RangeAutoAssign *bool `json:"ipv4RangeAutoAssign,omitempty" tf:"ipv4_range_auto_assign,omitempty"`
+
+	// A CIDR range for the VPC's IPv6 addresses. The NodeBalancer sources IP addresses from this range when routing traffic to the backend VPC nodes.
+	IPv6Range *string `json:"ipv6Range,omitempty" tf:"ipv6_range,omitempty"`
+
+	// The ID of a subnet to assign to this NodeBalancer.
+	SubnetID *float64 `json:"subnetId,omitempty" tf:"subnet_id,omitempty"`
+}
+
+type VpcsParameters struct {
+
+	// A CIDR range for the VPC's IPv4 addresses. The NodeBalancer sources IP addresses from this range when routing traffic to the backend VPC nodes.
+	// +kubebuilder:validation:Optional
+	IPv4Range *string `json:"ipv4Range,omitempty" tf:"ipv4_range,omitempty"`
+
+	// Enables the use of a larger ipv4_range subnet for multiple NodeBalancers within the same VPC by allocating smaller /30 subnets for each NodeBalancer's backends.
+	// +kubebuilder:validation:Optional
+	IPv4RangeAutoAssign *bool `json:"ipv4RangeAutoAssign,omitempty" tf:"ipv4_range_auto_assign,omitempty"`
+
+	// A CIDR range for the VPC's IPv6 addresses. The NodeBalancer sources IP addresses from this range when routing traffic to the backend VPC nodes.
+	// +kubebuilder:validation:Optional
+	IPv6Range *string `json:"ipv6Range,omitempty" tf:"ipv6_range,omitempty"`
+
+	// The ID of a subnet to assign to this NodeBalancer.
+	// +kubebuilder:validation:Optional
+	SubnetID *float64 `json:"subnetId" tf:"subnet_id,omitempty"`
 }
 
 // NodebalancerSpec defines the desired state of Nodebalancer

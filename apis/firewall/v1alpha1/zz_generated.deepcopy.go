@@ -369,6 +369,17 @@ func (in *FirewallInitParameters) DeepCopyInto(out *FirewallInitParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.Interfaces != nil {
+		in, out := &in.Interfaces, &out.Interfaces
+		*out = make([]*float64, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(float64)
+				**out = **in
+			}
+		}
+	}
 	if in.Label != nil {
 		in, out := &in.Label, &out.Label
 		*out = new(string)
@@ -512,6 +523,17 @@ func (in *FirewallObservation) DeepCopyInto(out *FirewallObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.Interfaces != nil {
+		in, out := &in.Interfaces, &out.Interfaces
+		*out = make([]*float64, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(float64)
+				**out = **in
+			}
+		}
+	}
 	if in.Label != nil {
 		in, out := &in.Label, &out.Label
 		*out = new(string)
@@ -603,6 +625,17 @@ func (in *FirewallParameters) DeepCopyInto(out *FirewallParameters) {
 		in, out := &in.InboundPolicy, &out.InboundPolicy
 		*out = new(string)
 		**out = **in
+	}
+	if in.Interfaces != nil {
+		in, out := &in.Interfaces, &out.Interfaces
+		*out = make([]*float64, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(float64)
+				**out = **in
+			}
+		}
 	}
 	if in.Label != nil {
 		in, out := &in.Label, &out.Label
